@@ -135,10 +135,38 @@
   footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
+  /* Interactive additions */
+  .side a { cursor: pointer; } .side a:hover:not(.on) { background: #f3f0ff; color: var(--ink); }
+  .hint { margin: 14px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; padding: 10px 14px; background: #fbfaff; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 10px 14px; border-bottom: 1px solid #f1f0f9; } .tbl tr:last-child td { border: 0; }
+  .tbl-wrap { overflow-x: auto; }
+  .badge.w { background: #fffbeb; color: #b45309; } .badge.x { background: #fff1f2; color: #be123c; } .badge.g { background: #f1f5f9; color: #475569; }
+  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .mini { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 13px; }
+  .mini b { display: block; font-size: 14px; margin-bottom: 4px; } .mini small { color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tabs span { font-size: 12px; padding: 5px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--line); color: var(--muted); }
+  .tabs span.on { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; font-weight: 600; }
+  .bubble { padding: 8px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 8px; max-width: 80%; }
+  .bubble.b { background: #fff; border: 1px solid var(--line); } .bubble.u { background: var(--ink); color: #fff; margin-left: auto; }
+  .rank { margin-bottom: 10px; font-size: 13px; } .rank div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .rank i { display: block; height: 8px; border-radius: 999px; background: var(--violet); }
+  .rank .track { background: #f1f0f9; border-radius: 999px; }
+  .card.clickable { cursor: pointer; } .card.clickable:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 2px; }
+  .more { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--violet); }
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.45); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; animation: pop .2s ease both; }
+  .modal[hidden] { display: none; }
+  .modal-box { position: relative; background: #fff; border-radius: 22px; padding: 30px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 40px 80px -20px rgba(15,23,42,.4); }
+  .modal-box h3 { margin: 0 0 8px; font-size: 22px; } .modal-box p { color: var(--muted); margin: 0 0 14px; }
+  .modal-box ul { margin: 0 0 22px; padding-left: 20px; } .modal-box li { margin-bottom: 8px; font-size: 15px; }
+  .modal-x { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 20px; cursor: pointer; color: var(--muted); }
+
   @media (max-width: 960px) {
     .hero .wrap, .setup, .panels { grid-template-columns: 1fr; }
     .g3, .g4, .steps, .guard { grid-template-columns: 1fr 1fr; }
-    .dash { grid-template-columns: 1fr; } .side { display: none; }
+    .dash { grid-template-columns: 1fr; } .side { display: flex; gap: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px; } .side h6, .side .brand { display: none; } .side a { white-space: nowrap; } .cards2 { grid-template-columns: 1fr; }
     nav.links { display: none; }
   }
   @media (max-width: 600px) {
@@ -224,14 +252,14 @@
         <p class="sub">The same AI and booking rules run everywhere, so a customer gets the same answer on your website and on the phone.</p>
       </div>
       <div class="grid g3">
-        <div class="card"><div class="ic v"><svg class="i"><use href="#i-chat"/></svg></div><h3>Website chat</h3><p>Share a link or embed it on your site. Customers ask about prices, timings and offers, and book in a few messages.</p></div>
-        <div class="card"><div class="ic b"><svg class="i"><use href="#mic"/></svg></div><h3>Browser voice</h3><p>Customers talk to the assistant from their browser, with a live transcript and natural voices.</p></div>
-        <div class="card"><div class="ic s"><svg class="i"><use href="#phone"/></svg></div><h3>Real phone calls</h3><p>Your Twilio number is answered in real time, with consent and AI disclosure at the start of every call. Callers can interrupt naturally.</p></div>
+        <div class="card clickable" role="button" tabindex="0" data-feature="chat"><div class="ic v"><svg class="i"><use href="#i-chat"/></svg></div><h3>Website chat</h3><p>Share a link or embed it on your site. Customers ask about prices, timings and offers, and book in a few messages.</p><span class="more">Learn more →</span></div>
+        <div class="card clickable" role="button" tabindex="0" data-feature="voice"><div class="ic b"><svg class="i"><use href="#mic"/></svg></div><h3>Browser voice</h3><p>Customers talk to the assistant from their browser, with a live transcript and natural voices.</p><span class="more">Learn more →</span></div>
+        <div class="card clickable" role="button" tabindex="0" data-feature="phone"><div class="ic s"><svg class="i"><use href="#phone"/></svg></div><h3>Real phone calls</h3><p>Your Twilio number is answered in real time, with consent and AI disclosure at the start of every call. Callers can interrupt naturally.</p><span class="more">Learn more →</span></div>
       </div>
       <div class="grid g3">
-        <div class="card"><div class="ic e"><svg class="i"><use href="#cal"/></svg></div><h3>Live availability</h3><p>Slots come from business hours, staff schedules, time off, existing bookings and Google Calendar busy times. Nothing is made up.</p></div>
-        <div class="card"><div class="ic a"><svg class="i"><use href="#bell"/></svg></div><h3>Confirmations & reminders</h3><p>Email confirmations, reschedule and cancellation notices, plus automatic reminders. SMS and WhatsApp are optional.</p></div>
-        <div class="card"><div class="ic r"><svg class="i"><use href="#flask"/></svg></div><h3>Safe testing lab</h3><p>Test chat, voice and every tool in dry-run mode. It checks real availability without creating real appointments.</p></div>
+        <div class="card clickable" role="button" tabindex="0" data-feature="availability"><div class="ic e"><svg class="i"><use href="#cal"/></svg></div><h3>Live availability</h3><p>Slots come from business hours, staff schedules, time off, existing bookings and Google Calendar busy times. Nothing is made up.</p><span class="more">Learn more →</span></div>
+        <div class="card clickable" role="button" tabindex="0" data-feature="notifications"><div class="ic a"><svg class="i"><use href="#bell"/></svg></div><h3>Confirmations & reminders</h3><p>Email confirmations, reschedule and cancellation notices, plus automatic reminders. SMS and WhatsApp are optional.</p><span class="more">Learn more →</span></div>
+        <div class="card clickable" role="button" tabindex="0" data-feature="testing"><div class="ic r"><svg class="i"><use href="#flask"/></svg></div><h3>Safe testing lab</h3><p>Test chat, voice and every tool in dry-run mode. It checks real availability without creating real appointments.</p><span class="more">Learn more →</span></div>
       </div>
     </div>
   </section>
@@ -270,23 +298,24 @@
         <aside class="side">
           <div class="brand"><span class="logo" style="width:28px;height:28px;border-radius:8px"><svg class="i" style="width:16px;height:16px"><use href="#spark"/></svg></span> Beauty Parlour AI</div>
           <h6>Overview</h6>
-          <a class="on"><svg class="i"><use href="#grid"/></svg>Dashboard</a>
-          <a><svg class="i"><use href="#bot"/></svg>AI Assistants</a>
+          <a href="#dashboard" data-view="dashboard" class="on"><svg class="i"><use href="#grid"/></svg>Dashboard</a>
+          <a href="#dashboard" data-view="assistants"><svg class="i"><use href="#bot"/></svg>AI Assistants</a>
           <h6>Bookings</h6>
-          <a><svg class="i"><use href="#cal"/></svg>Appointments</a>
-          <a><svg class="i"><use href="#users"/></svg>Customers</a>
-          <a><svg class="i"><use href="#scissors"/></svg>Services</a>
+          <a href="#dashboard" data-view="appointments"><svg class="i"><use href="#cal"/></svg>Appointments</a>
+          <a href="#dashboard" data-view="customers"><svg class="i"><use href="#users"/></svg>Customers</a>
+          <a href="#dashboard" data-view="services"><svg class="i"><use href="#scissors"/></svg>Services</a>
           <h6>AI Receptionist</h6>
-          <a><svg class="i"><use href="#i-chat"/></svg>Conversations</a>
-          <a><svg class="i"><use href="#book"/></svg>Knowledge Base</a>
-          <a><svg class="i"><use href="#phone"/></svg>Voice Calls</a>
+          <a href="#dashboard" data-view="conversations"><svg class="i"><use href="#i-chat"/></svg>Conversations</a>
+          <a href="#dashboard" data-view="knowledge"><svg class="i"><use href="#book"/></svg>Knowledge Base</a>
+          <a href="#dashboard" data-view="calls"><svg class="i"><use href="#phone"/></svg>Voice Calls</a>
           <h6>Workspace</h6>
-          <a><svg class="i"><use href="#plug"/></svg>Integrations</a>
-          <a><svg class="i"><use href="#chart"/></svg>Analytics</a>
-          <a><svg class="i"><use href="#cog"/></svg>Settings</a>
+          <a href="#dashboard" data-view="integrations"><svg class="i"><use href="#plug"/></svg>Integrations</a>
+          <a href="#dashboard" data-view="analytics"><svg class="i"><use href="#chart"/></svg>Analytics</a>
+          <a href="#dashboard" data-view="settings"><svg class="i"><use href="#cog"/></svg>Settings</a>
         </aside>
         <div class="main">
-          <div class="main-top"><b>Good morning 👋</b><span class="sample">Preview · sample data</span></div>
+          <div class="main-top"><b id="viewTitle">Dashboard</b><span class="sample">Preview · sample data</span></div>
+          <div id="view-dashboard">
           <div class="stats">
             <div class="stat"><small>Today's appointments</small><b>12</b></div>
             <div class="stat"><small>Booked by AI (30d)</small><b>148</b></div>
@@ -302,6 +331,9 @@
               <div class="appt"><div>Manicure<small>Zara A. · 16:15</small></div><span class="badge c">Confirmed</span></div>
             </div>
           </div>
+          </div>
+          <div id="viewHost" hidden></div>
+          <p class="hint">Click any menu item on the left to explore. Everything here is sample data. The real app shows your salon's live data.</p>
         </div>
       </div>
     </div>
@@ -369,6 +401,17 @@ npm run voice-server   <span class="c"># real-time phone calls</span></pre>
   </section>
 </main>
 
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" id="modalClose" aria-label="Close">×</button>
+    <div class="ic" id="modalIcon"></div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalLead"></p>
+    <ul id="modalList"></ul>
+    <a class="btn btn-primary btn-sm" href="#dashboard" id="modalGo">See it in the dashboard</a>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> Beauty Parlour AI</span>
@@ -420,6 +463,127 @@ npm run voice-server   <span class="c"># real-time phone calls</span></pre>
       t += who === "me" ? 900 : 1300;
     });
   }
+
+  // ---- In-page links: scroll with JS so they work even where hash navigation is blocked (sandboxed previews)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1);
+    const target = id ? document.getElementById(id) : document.body;
+    if (!target) return;
+    e.preventDefault();
+    const y = target.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  });
+
+  // ---- Dashboard preview: every sidebar item opens a sample screen
+  const B = (cls, t) => `<span class="badge ${cls}">${t}</span>`;
+  const table = (head, rows) => `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const rank = (items, unit) => { const m = Math.max(...items.map((i) => i[1])); return items.map(([l, v]) => `<div class="rank"><div><span>${l}</span><span>${v}${unit}</span></div><div class="track"><i style="width:${(v / m) * 100}%"></i></div></div>`).join(""); };
+  const VIEWS = {
+    assistants: ["AI Assistants", `
+      <div class="cards2">
+        <div class="mini"><b>Sana · Virtual Receptionist ${B("c", "Active")}</b><small>English + Urdu · Claude Opus 5.5 · Chat, Voice, Phone</small><p style="margin:8px 0 0">312 conversations · 128 bookings · 41% conversion</p></div>
+        <div class="mini"><b>Noor · After-hours line ${B("g", "Paused")}</b><small>Urdu · Claude Sonnet 5.5 · Phone</small><p style="margin:8px 0 0">48 conversations · 20 bookings · 42% conversion</p></div>
+      </div>
+      <p style="margin:14px 0 6px;font-size:13px;font-weight:600">Each assistant has 8 settings tabs</p>
+      <div class="tabs"><span class="on">Persona</span><span>Model & Voice</span><span>Conversations</span><span>Tools</span><span>Knowledge Base</span><span>Data Collection</span><span>Analytics</span><span>Testing</span></div>`],
+    appointments: ["Appointments", `
+      <div class="tabs"><span class="on">All</span><span>Today</span><span>Upcoming</span><span>Completed</span><span>Cancelled</span></div>` + table(
+      ["Booking", "Customer", "Service", "Staff", "When", "Source", "Status"], [
+        ["BK-7F3A21C9", "Hina R.", "Haircut", "Sara", "Tomorrow 17:30", "AI chat", B("c", "Confirmed")],
+        ["BK-19D0E4B2", "Ayesha K.", "Bridal Makeup", "Ayesha", "Today 11:00", "AI phone", B("c", "Confirmed")],
+        ["BK-C2A87F10", "Zara A.", "Manicure", "Mehwish", "Today 16:15", "Dashboard", B("w", "Pending")],
+        ["BK-0B6E33A1", "Sara M.", "Facial", "Sara", "Yesterday 14:00", "AI voice", B("g", "Completed")],
+        ["BK-8E21F7C4", "Maria T.", "Pedicure", "Mehwish", "Mon 12:00", "AI chat", B("x", "Cancelled")],
+      ])],
+    customers: ["Customers", table(["Name", "Phone", "Email", "Visits", "Last visit"], [
+      ["Hina Rauf", "+92 300 1234567", "hina@example.com", "6", "2 days ago"],
+      ["Ayesha Khan", "+92 321 7654321", "—", "3", "Today"],
+      ["Sara Malik", "+92 333 1112223", "sara@example.com", "9", "Yesterday"],
+      ["Zara Ahmed", "+92 345 9988776", "—", "1", "Today"],
+    ]) + `<p class="hint" style="text-align:left">Customers are matched by phone number, so a returning caller never creates a duplicate.</p>`],
+    services: ["Services", table(["Service", "Category", "Duration", "Price", "Status"], [
+      ["Haircut", "Hair", "45 min", "PKR 1,500", B("c", "Active")],
+      ["Hair Coloring", "Hair", "2 h", "PKR 6,000", B("c", "Active")],
+      ["Facial", "Skin", "60 min", "PKR 3,500", B("c", "Active")],
+      ["Bridal Makeup", "Makeup", "3 h", "PKR 35,000", B("c", "Active")],
+      ["Manicure", "Nails", "45 min", "PKR 2,000", B("c", "Active")],
+      ["Spa Treatment", "Spa", "90 min", "PKR 7,000", B("g", "Hidden")],
+    ])],
+    conversations: ["Conversations", `<div class="cards2">
+      <div>${table(["Customer", "Channel", "Outcome"], [
+        ["Hina R.", "Chat", B("c", "Booked")], ["Unknown caller", "Phone", B("g", "Question")],
+        ["Maria T.", "Voice", B("x", "Cancelled")], ["Zara A.", "Chat", B("w", "Rescheduled")]])}</div>
+      <div class="mini"><b>Transcript · Hina R.</b>
+        <div class="bubble b">Hello! How can I help?</div><div class="bubble u">Haircut tomorrow evening?</div>
+        <div class="bubble b">5:00 PM with Ayesha, or 5:30 PM with Sara. Which works?</div><div class="bubble u">5:30 please</div>
+        <small>🔧 check_availability · book_appointment ✓</small></div></div>`],
+    knowledge: ["Knowledge Base", `<div class="cards2">
+      <div class="mini"><b>Late arrivals ${B("ai", "Policy")}</b><small>If you are more than 15 minutes late we may need to shorten or reschedule your service.</small></div>
+      <div class="mini"><b>Payment methods ${B("ai", "FAQ")}</b><small>We accept cash, debit/credit cards and bank transfer.</small></div>
+      <div class="mini"><b>Eid offer ${B("ai", "Offer")}</b><small>20% off all facials until the end of the month.</small></div>
+      <div class="mini"><b>Parking ${B("ai", "Location")}</b><small>Free parking is available behind the salon.</small></div></div>`],
+    calls: ["Voice Calls", `<div class="stats" style="margin-bottom:12px">
+      <div class="stat"><small>Calls (30d)</small><b>86</b></div><div class="stat"><small>Answered</small><b>84</b></div>
+      <div class="stat"><small>Booked on call</small><b>37</b></div><div class="stat"><small>Avg. duration</small><b>2m 41s</b></div></div>` +
+      table(["Caller", "Started", "Duration", "Result", "Consent"], [
+        ["+92 300 •••4567", "Today 10:12", "3m 05s", B("c", "Booked"), "✓ Played"],
+        ["+92 321 •••4321", "Today 09:40", "1m 12s", B("g", "Question"), "✓ Played"],
+        ["+92 333 •••2223", "Yesterday 18:03", "2m 50s", B("w", "Rescheduled"), "✓ Played"]])],
+    integrations: ["Integrations", `<div class="cards2">
+      <div class="mini"><b>Google Calendar ${B("c", "Connected")}</b><small>salon@example.com → Bookings calendar</small></div>
+      <div class="mini"><b>Anthropic Claude ${B("ai", "Key set")}</b><small>Powers every assistant</small></div>
+      <div class="mini"><b>Twilio Voice ${B("ai", "Key set")}</b><small>Media Streams mode · +1 415 555 0123</small></div>
+      <div class="mini"><b>Email (Resend) ${B("w", "Not configured")}</b><small>Add RESEND_API_KEY to send confirmations</small></div></div>
+      <p class="hint" style="text-align:left">In the real app each status comes from a live check. Nothing shows as connected until it is.</p>`],
+    analytics: ["Analytics", `<div class="tabs"><span>7d</span><span class="on">30d</span><span>90d</span><span style="margin-left:8px" class="on">Daily</span><span>Weekly</span><span>Monthly</span></div>
+      <div class="cards2"><div class="mini"><b>Popular services</b>${rank([["Haircut", 64], ["Facial", 41], ["Manicure", 33], ["Hair Coloring", 18], ["Bridal Makeup", 7]], " bookings")}</div>
+      <div class="mini"><b>Bookings by channel</b>${rank([["AI chat", 71], ["AI phone", 37], ["AI browser voice", 20], ["Dashboard", 52]], "")}</div></div>`],
+    settings: ["Settings", `<div class="tabs"><span class="on">Salon</span><span>Business hours</span><span>Booking rules</span><span>Notifications</span><span>Phone & consent</span><span>Team</span></div>` +
+      table(["Day", "Hours"], [["Monday – Saturday", "10:00 – 20:00"], ["Sunday", "Closed"]]) +
+      `<div class="cards2" style="margin-top:12px"><div class="mini"><b>Booking rules</b><small>30-min slots · 10-min buffer · 1 h minimum notice · book up to 60 days ahead</small></div>
+      <div class="mini"><b>Call consent</b><small>“This call is answered by an AI assistant and may be transcribed to help us serve you.”</small></div></div>`],
+  };
+  const host = document.getElementById("viewHost"), home = document.getElementById("view-dashboard"), title = document.getElementById("viewTitle");
+  function showView(v) {
+    document.querySelectorAll(".side a").forEach((a) => a.classList.toggle("on", a.dataset.view === v));
+    if (v === "dashboard" || !VIEWS[v]) { home.hidden = false; host.hidden = true; title.textContent = "Dashboard"; return; }
+    title.textContent = VIEWS[v][0]; host.innerHTML = VIEWS[v][1]; host.hidden = false; home.hidden = true;
+  }
+  document.querySelectorAll(".side a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); showView(a.dataset.view); }));
+
+  // ---- Feature cards: details panel
+  const FEATURES = {
+    chat: ["Website chat", "i-chat", "v", "assistants", "A chat page for every assistant that you can share or link from your website.", ["Answers prices, timings, offers and policies from your own data", "Books, reschedules and cancels in a few messages", "Replies in English or Urdu to match the customer", "Customers can rate the chat at the end"]],
+    voice: ["Browser voice", "mic", "b", "assistants", "Customers talk to the assistant from their browser, no app or phone call needed.", ["Speech recognition in the browser, with a live transcript", "Natural ElevenLabs voices, or the browser's built-in voices", "Shows microphone, listening and speaking state plus call length", "Uses the same booking rules as chat and phone"]],
+    phone: ["Real phone calls", "phone", "s", "calls", "Your Twilio number is answered by the assistant in real time.", ["Plays your consent and AI-disclosure message first", "Real-time speech with Deepgram and ElevenLabs; callers can interrupt", "Falls back to Twilio's built-in speech if those aren't set up", "Every webhook is signature-verified; optional call recording"]],
+    availability: ["Live availability", "cal", "e", "appointments", "Only genuinely free slots are ever offered.", ["Business hours, staff working hours and time off", "Existing appointments plus buffer time", "Minimum notice and how far ahead customers can book", "Busy times from your Google Calendar"]],
+    notifications: ["Confirmations & reminders", "bell", "a", "settings", "Customers are kept informed automatically.", ["Emails for confirmations, reschedules and cancellations", "Automatic reminders before each appointment", "SMS and WhatsApp through Twilio when you add a sender", "Marked sent only when the provider confirms delivery"]],
+    testing: ["Safe testing lab", "flask", "r", "assistants", "Try everything before customers do, without side effects.", ["Dry-run mode: real availability, simulated bookings", "Test text chat and voice for any assistant", "Run each tool on its own and inspect its output", "System checks for every integration"]],
+  };
+  const modal = document.getElementById("modal");
+  let lastFocus = null;
+  function openFeature(k) {
+    const [t, icon, tone, view, lead, items] = FEATURES[k];
+    document.getElementById("modalTitle").textContent = t;
+    document.getElementById("modalLead").textContent = lead;
+    document.getElementById("modalIcon").className = "ic " + tone;
+    document.getElementById("modalIcon").innerHTML = `<svg class="i"><use href="#${icon}"/></svg>`;
+    document.getElementById("modalList").innerHTML = items.map((i) => `<li>${i}</li>`).join("");
+    document.getElementById("modalGo").dataset.view = view;
+    lastFocus = document.activeElement; modal.hidden = false; document.getElementById("modalClose").focus();
+  }
+  function closeModal() { modal.hidden = true; lastFocus?.focus(); }
+  document.querySelectorAll("[data-feature]").forEach((c) => {
+    c.addEventListener("click", () => openFeature(c.dataset.feature));
+    c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openFeature(c.dataset.feature); } });
+  });
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+  document.getElementById("modalGo").addEventListener("click", (e) => { showView(e.currentTarget.dataset.view); closeModal(); });
+
   document.getElementById("replay").addEventListener("click", play);
   play();
 </script>
