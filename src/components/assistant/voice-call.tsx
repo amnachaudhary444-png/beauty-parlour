@@ -121,7 +121,7 @@ export function VoiceCall({
       if (!finalText.trim()) { listen(); return; } // silence: keep listening
       setP("thinking");
       const reply = await s.send(finalText.trim());
-      if (phaseRef.current === "ended") return;
+      if ((phaseRef.current as Phase) === "ended") return;
       if (reply) await speak(reply); else listen();
     };
     recRef.current = rec;

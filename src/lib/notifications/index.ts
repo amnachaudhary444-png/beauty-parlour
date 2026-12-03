@@ -212,3 +212,18 @@ export async function notifyAppointment(
   }
   return results;
 }
+
+/** Which delivery channels have provider credentials configured (not a delivery guarantee). */
+export function notificationChannelStatus(): { channel: NotificationChannel; provider: string; configured: boolean }[] {
+  return PROVIDERS.map((p) => ({ channel: p.channel, provider: p.name, configured: p.isConfigured() }));
+}
+
+/** Sends a real test email through the configured provider; returns the provider's verdict. */
+export async function sendTestEmail(to: string, salonName: string): Promise<SendResult> {
+  if (!resendEmail.isConfigured()) return { ok: false, error: "RESEND_API_KEY and EMAIL_FROM are not set." };
+  return resendEmail.send(to, {
+    subject: `Test email from ${salonName}`,
+    text: `This is a test message confirming that ${salonName} can send appointment emails.`,
+    html: `<p>This is a test message confirming that <b>${escapeHtml(salonName)}</b> can send appointment emails.</p>`,
+  });
+}

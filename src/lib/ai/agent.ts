@@ -6,11 +6,8 @@ import { errorMessage } from "@/lib/utils";
 import { buildDynamicSystemPrompt, buildStableSystemPrompt, loadPromptContext } from "./prompt";
 import { executeTool, toolDefinitions } from "./tools";
 
-export const SUPPORTED_MODELS = [
-  { id: "claude-opus-5-5", label: "Claude Opus 5.5 (most capable)" },
-  { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5 (fast, capable)" },
-  { id: "claude-haiku-5-5", label: "Claude Haiku 5.5 (fastest, lowest cost)" },
-] as const;
+import { SUPPORTED_MODELS } from "./catalog";
+export { SUPPORTED_MODELS };
 
 // Models that accept server-side refusal fallbacks (`fallbacks: "default"`).
 const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);

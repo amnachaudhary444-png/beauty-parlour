@@ -15,17 +15,8 @@ import type { AssistantConfiguration, BookingSource, Channel } from "@/lib/types
 import { formatMoney, errorMessage } from "@/lib/utils";
 import { isValidDateString, weekdayOf } from "@/lib/time";
 
-export const ALL_TOOLS = [
-  { name: "check_availability", label: "Check Appointment Availability", description: "Real-time open slots for a service on a date (working hours, staff schedules, existing bookings and Google Calendar)." },
-  { name: "get_services", label: "Get Salon Services", description: "Current service menu from the database." },
-  { name: "get_service_prices", label: "Get Service Prices", description: "Price and duration for one or all services." },
-  { name: "check_staff_availability", label: "Check Staff Availability", description: "Which staff work on a given date and their hours." },
-  { name: "book_appointment", label: "Book Appointment", description: "Books after customer confirmation; syncs Google Calendar; sends confirmation." },
-  { name: "reschedule_appointment", label: "Reschedule Appointment", description: "Moves a booking after verifying the customer's phone number." },
-  { name: "cancel_appointment", label: "Cancel Appointment", description: "Cancels a booking after verifying the customer's phone number." },
-  { name: "get_booking_history", label: "Get Customer Booking History", description: "Past and upcoming bookings for a phone number." },
-] as const;
-export type ToolName = (typeof ALL_TOOLS)[number]["name"];
+import { ALL_TOOLS, type ToolName } from "./catalog";
+export { ALL_TOOLS, type ToolName };
 
 const date = z.string().refine(isValidDateString, "Use YYYY-MM-DD");
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use 24h HH:MM");
