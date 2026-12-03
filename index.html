@@ -163,6 +163,38 @@
   .modal-box ul { margin: 0 0 22px; padding-left: 20px; } .modal-box li { margin-bottom: 8px; font-size: 15px; }
   .modal-x { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 20px; cursor: pointer; color: var(--muted); }
 
+  /* Assistants split view */
+  .ast { display: grid; grid-template-columns: 230px 1fr; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; min-height: 470px; }
+  .ast-list { border-right: 1px solid var(--line); background: #fbfaff; display: flex; flex-direction: column; }
+  .ast-list-head { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+  .ast-search { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+  .ast-search:focus { outline: 2px solid #c4b5fd; border-color: transparent; }
+  .btn-xs { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: #fff; cursor: pointer; white-space: nowrap; }
+  .btn-xs.p { background: var(--grad); color: #fff; border-color: transparent; }
+  .ast-item { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-left: 3px solid transparent; border-bottom: 1px solid #f1f0f9; padding: 10px 12px; cursor: pointer; }
+  .ast-item:hover { background: #f5f3ff; }
+  .ast-item.on { background: #ede9fe; border-left-color: var(--violet); }
+  .ast-item b { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .ast-item small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .ast-empty { padding: 16px; font-size: 12px; color: var(--muted); }
+  .ast-detail { padding: 16px 18px; min-width: 0; }
+  .ast-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .ast-top h4 { margin: 0; font-size: 17px; } .ast-top small { color: var(--muted); font-size: 12px; }
+  .ast-tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 12px 0 14px; }
+  .ast-tabs button { font: inherit; font-size: 12px; white-space: nowrap; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; color: var(--muted); cursor: pointer; }
+  .ast-tabs button.on { color: #5b21b6; border-bottom-color: var(--violet); font-weight: 600; }
+  .fld { margin-bottom: 12px; } .fld label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .fld .val { font-size: 13px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #fcfcff; }
+  .fld .note { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tgl { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+  .tgl small { display: block; color: var(--muted); font-size: 11px; }
+  .sw { width: 34px; height: 20px; border-radius: 999px; background: #cbd5e1; position: relative; flex-shrink: 0; cursor: pointer; border: 0; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .sw.on { background: var(--violet); } .sw.on::after { left: 16px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 12px; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: pop .2s ease both; }
+  @media (max-width: 760px) { .ast { grid-template-columns: 1fr; } .ast-list { border-right: 0; border-bottom: 1px solid var(--line); max-height: 220px; overflow-y: auto; } .row2 { grid-template-columns: 1fr; } }
+
   @media (max-width: 960px) {
     .hero .wrap, .setup, .panels { grid-template-columns: 1fr; }
     .g3, .g4, .steps, .guard { grid-template-columns: 1fr 1fr; }
@@ -481,13 +513,7 @@ npm run voice-server   <span class="c"># real-time phone calls</span></pre>
   const table = (head, rows) => `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const rank = (items, unit) => { const m = Math.max(...items.map((i) => i[1])); return items.map(([l, v]) => `<div class="rank"><div><span>${l}</span><span>${v}${unit}</span></div><div class="track"><i style="width:${(v / m) * 100}%"></i></div></div>`).join(""); };
   const VIEWS = {
-    assistants: ["AI Assistants", `
-      <div class="cards2">
-        <div class="mini"><b>Sana · Virtual Receptionist ${B("c", "Active")}</b><small>English + Urdu · Claude Opus 5.5 · Chat, Voice, Phone</small><p style="margin:8px 0 0">312 conversations · 128 bookings · 41% conversion</p></div>
-        <div class="mini"><b>Noor · After-hours line ${B("g", "Paused")}</b><small>Urdu · Claude Sonnet 5.5 · Phone</small><p style="margin:8px 0 0">48 conversations · 20 bookings · 42% conversion</p></div>
-      </div>
-      <p style="margin:14px 0 6px;font-size:13px;font-weight:600">Each assistant has 8 settings tabs</p>
-      <div class="tabs"><span class="on">Persona</span><span>Model & Voice</span><span>Conversations</span><span>Tools</span><span>Knowledge Base</span><span>Data Collection</span><span>Analytics</span><span>Testing</span></div>`],
+    assistants: ["AI Assistants", ""],
     appointments: ["Appointments", `
       <div class="tabs"><span class="on">All</span><span>Today</span><span>Upcoming</span><span>Completed</span><span>Cancelled</span></div>` + table(
       ["Booking", "Customer", "Service", "Staff", "When", "Source", "Status"], [
@@ -546,10 +572,84 @@ npm run voice-server   <span class="c"># real-time phone calls</span></pre>
       <div class="mini"><b>Call consent</b><small>“This call is answered by an AI assistant and may be transcribed to help us serve you.”</small></div></div>`],
   };
   const host = document.getElementById("viewHost"), home = document.getElementById("view-dashboard"), title = document.getElementById("viewTitle");
+  // ---- AI Assistants: split view (list + detail with tabs), sample data
+  const ASSISTANTS = [
+    { id: "sana", name: "Sana — Receptionist", role: "Virtual Receptionist", lang: "English + Urdu", model: "Claude Opus 5.5", active: true, channels: "Chat · Voice · Phone",
+      first: "Assistant speaks first", welcome: "Hello! Welcome to Beauty Parlour. I can book, reschedule or cancel an appointment, or answer questions about our services. How can I help?",
+      style: "Warm, concise, professional", voice: "ElevenLabs · Rachel", stt: "Deepgram (phone) · Browser (web)", number: "+1 415 555 0123", convs: 312, booked: 128 },
+    { id: "noor", name: "Noor — Urdu Line", role: "Phone Receptionist", lang: "Urdu", model: "Claude Sonnet 5.5", active: true, channels: "Phone",
+      first: "Assistant speaks first", welcome: "السلام علیکم! بیوٹی پارلر میں خوش آمدید۔ میں آپ کی اپوائنٹمنٹ بُک کرنے میں مدد کر سکتی ہوں۔",
+      style: "Polite and patient", voice: "ElevenLabs · multilingual", stt: "Deepgram", number: "+1 415 555 0188", convs: 96, booked: 40 },
+    { id: "hira", name: "Hira — After Hours", role: "Evening Assistant", lang: "English", model: "Claude Haiku 5.5", active: false, channels: "Chat",
+      first: "Customer speaks first", welcome: "Hi! We're closed right now, but I can still book you in for tomorrow. What would you like?",
+      style: "Friendly and brief", voice: "Browser voices", stt: "Browser", number: "—", convs: 18, booked: 7 },
+  ];
+  const AST_TABS = ["Persona", "Model & Voice", "Conversations", "Tools", "Knowledge Base", "Telephony", "Data Collection", "Analytics", "Testing"];
+  const astState = { sel: "sana", tab: "Persona", q: "", toggles: {} };
+  const fld = (l, v, n) => `<div class="fld"><label>${l}</label><div class="val">${v}</div>${n ? `<div class="note">${n}</div>` : ""}</div>`;
+  const tgl = (key, label, sub, on) => {
+    const st = astState.toggles[key] ?? on;
+    return `<div class="tgl"><span>${label}${sub ? `<small>${sub}</small>` : ""}</span><button class="sw ${st ? "on" : ""}" data-toggle="${key}" aria-pressed="${st}" aria-label="${label}"></button></div>`;
+  };
+  function astTab(a, t) {
+    const k = (x) => a.id + ":" + x;
+    switch (t) {
+      case "Persona": return fld("Name", a.name) + `<div class="row2">${fld("Role", a.role)}${fld("Language", a.lang)}</div>` +
+        fld("Who speaks first", a.first, "When the assistant speaks first, it plays the first message as soon as the conversation starts.") +
+        fld("First message", a.welcome) + fld("Communication style", a.style);
+      case "Model & Voice": return `<div class="row2">${fld("AI provider", "Anthropic Claude")}${fld("Model", a.model)}</div><div class="row2">${fld("Reasoning effort", "Low (fastest)")}${fld("Voice", a.voice)}</div><div class="row2">${fld("Speech-to-text", a.stt)}${fld("Speaking speed", "1.0×")}</div>`;
+      case "Conversations": return table(["Customer", "Channel", "Outcome", "Duration"], [["Hina R.", "Chat", B("c", "Booked"), "2m 10s"], ["Unknown caller", "Phone", B("g", "Question"), "1m 02s"], ["Zara A.", "Voice", B("w", "Rescheduled"), "3m 15s"]]);
+      case "Tools": return [["check_availability", "Check appointment availability", 1], ["get_services", "Get salon services", 1], ["get_service_prices", "Get service prices", 1], ["check_staff_availability", "Check staff availability", 1], ["book_appointment", "Book appointment", 1], ["reschedule_appointment", "Reschedule appointment", 1], ["cancel_appointment", "Cancel appointment", 1], ["get_booking_history", "Get customer booking history", 0]]
+        .map(([n, l, on]) => tgl(k(n), l, n, !!on)).join("");
+      case "Knowledge Base": return `<div class="cards2"><div class="mini"><b>Late arrivals</b><small>Policy · used</small></div><div class="mini"><b>Payment methods</b><small>FAQ · used</small></div><div class="mini"><b>Eid offer</b><small>Offer · used</small></div><div class="mini"><b>Parking</b><small>Location · used</small></div></div>`;
+      case "Telephony": return fld("Phone number", a.number, a.number === "—" ? "No number assigned. Add one in Settings → Phone & consent." : "Calls to this Twilio number are answered by this assistant.") +
+        fld("Consent message", "This call is answered by an AI assistant and may be transcribed to help us serve you.", "Played before the assistant speaks.") +
+        tgl(k("record"), "Record calls", "Consent message must mention recording", false) + tgl(k("barge"), "Allow callers to interrupt", "Stops speaking when the caller talks", true);
+      case "Data Collection": return [["Full name", 1, 1], ["Phone number", 1, 1], ["Service", 1, 1], ["Preferred date", 1, 1], ["Preferred time", 1, 1], ["Email address", 0, 0]]
+        .map(([l, req, locked]) => tgl(k("df-" + l), l, locked ? "Always required" : "Optional: asked once, can be skipped", !!req)).join("");
+      case "Analytics": return `<div class="stats"><div class="stat"><small>Conversations</small><b>${a.convs}</b></div><div class="stat"><small>Bookings</small><b>${a.booked}</b></div><div class="stat"><small>Conversion</small><b>${Math.round((a.booked / a.convs) * 100)}%</b></div><div class="stat"><small>Avg. rating</small><b>4.7</b></div></div>`;
+      case "Testing": return `<div class="tabs"><span class="on">Text chat</span><span>Voice call</span><span style="margin-left:auto">Dry run ✓</span></div>
+        <div class="mini"><div class="bubble b">${a.welcome}</div><div class="bubble u">Do you have a facial on Friday?</div><div class="bubble b">Yes, Friday has 12:00, 14:30 and 16:00 open for a facial. Which would you like?</div><small>Dry run: availability is real, bookings are simulated.</small></div>`;
+    }
+    return "";
+  }
+  function renderAssistants() {
+    const list = ASSISTANTS.filter((a) => a.name.toLowerCase().includes(astState.q.toLowerCase()));
+    const a = ASSISTANTS.find((x) => x.id === astState.sel) ?? ASSISTANTS[0];
+    const active = astState.toggles[a.id + ":active"] ?? a.active;
+    return `<div class="ast">
+      <div class="ast-list">
+        <div class="ast-list-head"><input class="ast-search" id="astSearch" placeholder="Search assistants…" value="${astState.q}" aria-label="Search assistants"><button class="btn-xs p" data-act="new">+ New</button></div>
+        ${list.length ? list.map((x) => { const on = astState.toggles[x.id + ":active"] ?? x.active; return `<button class="ast-item ${x.id === a.id ? "on" : ""}" data-sel="${x.id}"><b><span>${x.name}</span>${B(on ? "c" : "g", on ? "Active" : "Paused")}</b><small>${x.model} · ${x.channels}</small></button>`; }).join("") : `<div class="ast-empty">No assistants match “${astState.q}”.</div>`}
+      </div>
+      <div class="ast-detail">
+        <div class="ast-top"><div><h4>${a.name}</h4><small><span style="color:${active ? "#059669" : "#94a3b8"}">${active ? "● Active" : "○ Paused"}</span> · ${a.lang}</small></div>
+          <div style="display:flex;gap:6px"><button class="btn-xs" data-act="toggle">${active ? "Pause" : "Activate"}</button><button class="btn-xs" data-act="test">Test</button><button class="btn-xs p" data-act="publish">Publish</button></div></div>
+        <div class="ast-tabs" role="tablist">${AST_TABS.map((t) => `<button role="tab" class="${t === astState.tab ? "on" : ""}" data-tab="${t}">${t}</button>`).join("")}</div>
+        <div>${astTab(a, astState.tab)}</div>
+      </div></div>`;
+  }
+  function toast(msg) { document.querySelector(".toast")?.remove(); const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+  function rerender(focusSearch) { host.innerHTML = renderAssistants(); if (focusSearch) { const i = document.getElementById("astSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  host.addEventListener("click", (e) => {
+    const sel = e.target.closest("[data-sel]"), tab = e.target.closest("[data-tab]"), act = e.target.closest("[data-act]"), sw = e.target.closest("[data-toggle]");
+    if (sel) { astState.sel = sel.dataset.sel; rerender(); }
+    else if (tab) { astState.tab = tab.dataset.tab; rerender(); }
+    else if (sw) { const key = sw.dataset.toggle; astState.toggles[key] = !sw.classList.contains("on"); rerender(); }
+    else if (act) {
+      const a = ASSISTANTS.find((x) => x.id === astState.sel);
+      if (act.dataset.act === "test") { astState.tab = "Testing"; rerender(); }
+      else if (act.dataset.act === "toggle") { const key = a.id + ":active"; astState.toggles[key] = !(astState.toggles[key] ?? a.active); rerender(); }
+      else if (act.dataset.act === "publish") toast("Preview only: in the real app, Publish saves the assistant's settings.");
+      else if (act.dataset.act === "new") toast("Preview only: in the real app, New creates an assistant.");
+    }
+  });
+  host.addEventListener("input", (e) => { if (e.target.id === "astSearch") { astState.q = e.target.value; rerender(true); } });
+
   function showView(v) {
     document.querySelectorAll(".side a").forEach((a) => a.classList.toggle("on", a.dataset.view === v));
     if (v === "dashboard" || !VIEWS[v]) { home.hidden = false; host.hidden = true; title.textContent = "Dashboard"; return; }
-    title.textContent = VIEWS[v][0]; host.innerHTML = VIEWS[v][1]; host.hidden = false; home.hidden = true;
+    title.textContent = VIEWS[v][0]; host.innerHTML = v === "assistants" ? renderAssistants() : VIEWS[v][1]; host.hidden = false; home.hidden = true;
   }
   document.querySelectorAll(".side a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); showView(a.dataset.view); }));
 
