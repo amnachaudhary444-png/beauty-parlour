@@ -21,8 +21,8 @@ Laravel 11 · Livewire 3 · Tailwind CSS · Google Calendar (spatie/google-calen
 | Step | What                                  | Guide |
 |------|---------------------------------------|-------|
 | 1    | Create Laravel project                | [docs/STEP-1-CREATE-PROJECT.md](docs/STEP-1-CREATE-PROJECT.md) |
-| 2    | Migrations + seed FAQs                | coming next |
-| 3    | Google Calendar setup                 | — |
+| 2    | Migrations + seed FAQs                | [docs/STEP-2-DATABASE.md](docs/STEP-2-DATABASE.md) |
+| 3    | Google Calendar setup                 | coming next |
 | 4    | Calendar Service class                | — |
 | 5    | 3 AI tools                            | — |
 | 6    | Livewire: ChatWidget, BookingForm     | — |
