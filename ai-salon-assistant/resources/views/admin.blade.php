@@ -11,13 +11,13 @@
 /* VOICE: calm control desk for the owner of Luxe Salon
    IDEA: the salon's back office: a black lacquer sidebar, ivory paper, gold details
    PICTURE: the assistant editor itself, with a live test chat beside it
-   COLOUR and TYPE: warm black, ivory, champagne gold; Bodoni Moda titles, Manrope text
+   COLOUR and TYPE: blush, white, rose gold, deep rose sidebar; Bodoni Moda titles, Manrope text
    LAYOUT: sidebar · assistant list · editor with tabs · slide-in test chat */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f2ea,#12100e);--panel:light-dark(#fffdf8,#1b1815);--soft:light-dark(#efe8db,#25211d);
-  --ink:light-dark(#1d1915,#f3ede3);--muted:light-dark(#74695b,#a59d90);--line:light-dark(#e4dccd,#332d27);
-  --plum:light-dark(#8f7444,#e3cc98);--plum-bg:light-dark(#12100e,#c8a96a);--plum-soft:light-dark(#f1e7d2,#2d271d);
-  --gold:light-dark(#b0904f,#c8a96a);--ok:light-dark(#22764f,#7fc8a0);--ok-soft:light-dark(#e3f1e8,#1c3326);
+  --bg:light-dark(#fff5f6,#2a1820);--panel:light-dark(#ffffff,#341f28);--soft:light-dark(#fdecef,#402631);
+  --ink:light-dark(#3d1a25,#fde8ec);--muted:light-dark(#8a6670,#d3aab3);--line:light-dark(#f2d9dd,#4e3240);
+  --plum:light-dark(#a85a66,#f2b8c0);--plum-bg:light-dark(#a85a66,#e8a3ad);--plum-soft:light-dark(#fbe4e8,#4a2a37);
+  --gold:light-dark(#b76e79,#e8a3ad);--ok:light-dark(#22764f,#7fc8a0);--ok-soft:light-dark(#e3f1e8,#1c3326);
   --warn:light-dark(#94600c,#f0c170);--warn-soft:light-dark(#fbefd9,#3a2e17);--bad:light-dark(#b23b3b,#f08a8a);
   --serif:'Bodoni Moda',Didot,Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -30,11 +30,11 @@ svg{flex:none}
 .app{display:grid;grid-template-columns:84px 300px minmax(0,1fr);height:100vh}
 
 /* Rail */
-.rail{background:#12100e;color:#e7dfd1;border-right:1px solid #2a251f;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;overflow-y:auto}
-.logo{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#e3cc98,#c8a96a);display:grid;place-items:center;margin-bottom:16px;color:#12100e;font-family:var(--serif);font-size:22px;font-weight:600;text-decoration:none}
+.rail{background:linear-gradient(180deg,#8e4a56,#6b2e3e);color:#fde8ec;border-right:0;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;overflow-y:auto}
+.logo{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#fff,#f6c9cf);display:grid;place-items:center;margin-bottom:16px;color:#8e4a56;font-family:var(--serif);font-size:22px;font-weight:600;text-decoration:none}
 .rail button{width:68px;padding:9px 0 7px;border:0;border-radius:12px;background:none;color:inherit;opacity:.72;display:grid;justify-items:center;gap:4px;font-size:11px;font-weight:500}
 .rail button:hover{opacity:1;background:rgba(255,255,255,.08)}
-.rail button.on{opacity:1;background:rgba(200,169,106,.16);color:#e3cc98}
+.rail button.on{opacity:1;background:rgba(255,255,255,.2);color:#fff}
 .rail .sp{flex:1}
 
 /* List */
@@ -62,7 +62,7 @@ h3{font-size:15px;font-weight:600}
 .acts{display:flex;gap:8px;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--panel);min-height:40px}
 .btn:hover{background:var(--soft)}
-.btn.pri{background:var(--plum-bg);border-color:transparent;color:light-dark(#f3ede3,#12100e)}
+.btn.pri{background:var(--plum-bg);border-color:transparent;color:light-dark(#fff,#2a1820)}
 .btn.pri:hover{filter:brightness(1.1)}
 .btn.sm{padding:6px 12px;min-height:34px;font-size:13px}
 .btn.ghost{border-color:transparent;background:none}
@@ -124,7 +124,7 @@ tr:last-child td{border-bottom:0}
 .dh small{display:block;color:var(--muted);font-size:12px}
 .chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .m{max-width:85%;padding:9px 13px;border-radius:16px;font-size:14px;white-space:pre-line}
-.m.u{align-self:flex-end;background:var(--plum-bg);color:light-dark(#f3ede3,#12100e);border-bottom-right-radius:5px}
+.m.u{align-self:flex-end;background:var(--plum-bg);color:light-dark(#fff,#2a1820);border-bottom-right-radius:5px}
 .m.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
 .t{align-self:flex-start;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;color:var(--gold);border:1px dashed var(--gold);border-radius:8px;padding:3px 8px}
 .sugg{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
