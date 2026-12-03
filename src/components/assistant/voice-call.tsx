@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, Mic, MicOff, Phone, PhoneOff, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,18 @@ export function VoiceCall({
     return () => clearInterval(t);
   }, [phase]);
 
-  const speak = useCallback(async (text: string) => {
+  const hangUp = () => {
+    setP("ended");
+    recRef.current?.abort();
+    audioRef.current?.pause();
+    window.speechSynthesis?.cancel();
+    void s.end();
+  };
+
+  // Indirection so speak() and listen() can hand control back and forth.
+  const listenRef = useRef<() => void>(() => undefined);
+
+  const speak = async (text: string) => {
     if (!text) return;
     setP("speaking");
     try {
@@ -89,11 +100,12 @@ export function VoiceCall({
         window.speechSynthesis.speak(u);
       });
     } finally {
-      if (phaseRef.current === "speaking") listen();
+      if (phaseRef.current === "speaking") listenRef.current();
     }
-  }, [voice]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
 
-  const listen = useCallback(() => {
+
+  const listen = () => {
     if (phaseRef.current === "ended" || phaseRef.current === "idle") return;
     const w = window as unknown as { SpeechRecognition?: Ctor; webkitSpeechRecognition?: Ctor };
     const Rec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
@@ -118,16 +130,20 @@ export function VoiceCall({
     rec.onend = async () => {
       setInterim("");
       if (phaseRef.current !== "listening") return;
-      if (!finalText.trim()) { listen(); return; } // silence: keep listening
+      if (!finalText.trim()) { listenRef.current(); return; } // silence: keep listening
       setP("thinking");
       const reply = await s.send(finalText.trim());
       if ((phaseRef.current as Phase) === "ended") return;
-      if (reply) await speak(reply); else listen();
+      if (reply) await speak(reply); else listenRef.current();
     };
     recRef.current = rec;
     setP("listening");
     try { rec.start(); } catch { /* already started */ }
-  }, [voice.language]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
+  useEffect(() => {
+    listenRef.current = listen;
+  });
+
 
   const startCall = async () => {
     setSeconds(0);
@@ -146,13 +162,6 @@ export function VoiceCall({
     await speak(welcome);
   };
 
-  const hangUp = () => {
-    setP("ended");
-    recRef.current?.abort();
-    audioRef.current?.pause();
-    window.speechSynthesis?.cancel();
-    void s.end();
-  };
 
   useEffect(() => () => { recRef.current?.abort(); window.speechSynthesis?.cancel(); }, []);
 

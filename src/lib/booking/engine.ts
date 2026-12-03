@@ -729,7 +729,7 @@ export async function rescheduleAppointment(
 
   const { error } = await db
     .from("appointments")
-    .update({ starts_at: found.slot.start, ends_at: found.slot.end, staff_id: staff.id })
+    .update({ starts_at: found.slot.start, ends_at: found.slot.end, staff_id: staff.id, reminder_sent_at: null })
     .eq("id", appt.id);
   if (error) {
     return error.code === "23P01"

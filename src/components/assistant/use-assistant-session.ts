@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface ChatLine {
   id: string;
@@ -33,6 +33,10 @@ export function useAssistantSession(startUrl: string, startBody: Record<string, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
+  const bodyRef = useRef(startBody);
+  useEffect(() => {
+    bodyRef.current = startBody;
+  });
 
   const push = (role: ChatLine["role"], text: string) =>
     setLines((l) => [...l, { id: crypto.randomUUID(), role, text, at: Date.now() }]);
@@ -43,7 +47,7 @@ export function useAssistantSession(startUrl: string, startBody: Record<string, 
     setTools([]);
     setBusy(true);
     try {
-      const res = await fetch(startUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(startBody) });
+      const res = await fetch(startUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyRef.current) });
       const data = (await res.json()) as StartResponse;
       if (!res.ok) throw new Error(data.error ?? "Could not start the conversation");
       tokenRef.current = data.token;
@@ -56,7 +60,7 @@ export function useAssistantSession(startUrl: string, startBody: Record<string, 
     } finally {
       setBusy(false);
     }
-  }, [startUrl, JSON.stringify(startBody)]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [startUrl]);
 
   const send = useCallback(async (text: string): Promise<string | null> => {
     if (!tokenRef.current || !text.trim()) return null;

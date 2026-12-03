@@ -104,3 +104,19 @@ export async function onboardingAction(_: AuthState, fd: FormData): Promise<Auth
   }
   redirect("/dashboard");
 }
+
+const passwordSchema = z
+  .object({ password: z.string().min(8, "Password must be at least 8 characters").max(200), confirm: z.string() })
+  .refine((d) => d.password === d.confirm, "Passwords do not match");
+
+/** Sets the password for the signed-in user (invited team members, password recovery). */
+export async function setPasswordAction(_: AuthState, fd: FormData): Promise<AuthState> {
+  const parsed = passwordSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0]!.message };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Your link has expired. Ask for a new invitation or reset email." };
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { error: error.message };
+  redirect("/dashboard");
+}

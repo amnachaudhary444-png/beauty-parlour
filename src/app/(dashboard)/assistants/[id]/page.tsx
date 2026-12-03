@@ -3,7 +3,7 @@ import { requireSalonContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import type { Assistant, AssistantConfiguration, Conversation, KnowledgeEntry } from "@/lib/types";
-import { localDateString } from "@/lib/time";
+import { daysAgo, localDateString } from "@/lib/time";
 import { AssistantEditor, type AssistantAnalytics } from "./assistant-editor";
 
 export const metadata = { title: "Assistant" };
@@ -12,7 +12,7 @@ export default async function AssistantDetailPage({ params }: { params: Promise<
   const { id } = await params;
   const ctx = await requireSalonContext();
   const supabase = await createClient();
-  const since = new Date(Date.now() - 30 * 86400_000).toISOString();
+  const since = daysAgo(30).toISOString();
   const [{ data: assistant }, { data: config }, { data: recent }, { data: window30 }, { data: kb }] = await Promise.all([
     supabase.from("assistants").select("*").eq("id", id).maybeSingle(),
     supabase.from("assistant_configurations").select("*").eq("assistant_id", id).maybeSingle(),
@@ -37,7 +37,7 @@ export default async function AssistantDetailPage({ params }: { params: Promise<
   const tz = ctx.salon.timezone;
   const days: { label: string; value: number }[] = [];
   for (let i = 13; i >= 0; i--) {
-    const d = localDateString(new Date(Date.now() - i * 86400_000), tz);
+    const d = localDateString(daysAgo(i), tz);
     days.push({ label: d.slice(5), value: rows.filter((r) => localDateString(new Date(r.started_at), tz) === d).length });
   }
   const durations = rows.map((r) => r.duration_seconds).filter((x): x is number => typeof x === "number");

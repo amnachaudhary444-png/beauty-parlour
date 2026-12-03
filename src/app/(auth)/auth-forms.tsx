@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/misc";
 import { NativeSelect } from "@/components/ui/native-select";
-import { loginAction, onboardingAction, registerAction, type AuthState } from "./actions";
+import { loginAction, onboardingAction, registerAction, setPasswordAction, type AuthState } from "./actions";
 
 const TIMEZONES = ["Asia/Karachi", "Asia/Dubai", "Asia/Riyadh", "Asia/Kolkata", "Europe/London", "America/New_York", "America/Los_Angeles", "Australia/Sydney", "UTC"];
 const CURRENCIES = ["PKR", "AED", "SAR", "INR", "GBP", "USD", "EUR", "AUD"];
@@ -77,6 +77,18 @@ export function OnboardingForm({ fullName, salonName }: { fullName: string; salo
       <Field label="Address (optional)" htmlFor="address"><Input id="address" name="address" /></Field>
       {salonName ? <p className="text-xs text-muted-foreground">Suggested name from sign-up: {salonName}</p> : null}
       <Button type="submit" variant="gradient" disabled={pending}>{pending && <Loader2 className="animate-spin" />}Finish setup</Button>
+    </form>
+  );
+}
+
+export function SetPasswordForm() {
+  const [state, action, pending] = useActionState(setPasswordAction, undefined);
+  return (
+    <form action={action} className="grid gap-4">
+      <Alert state={state} />
+      <Field label="New password" htmlFor="password" hint="At least 8 characters"><Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required /></Field>
+      <Field label="Confirm password" htmlFor="confirm"><Input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required /></Field>
+      <Button type="submit" variant="gradient" disabled={pending}>{pending && <Loader2 className="animate-spin" />}Save password</Button>
     </form>
   );
 }

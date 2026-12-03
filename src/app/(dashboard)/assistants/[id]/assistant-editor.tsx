@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle, ArrowLeft, BarChart3, Bot, BookOpen, CheckCircle2, ClipboardList, Copy, FlaskConical,
@@ -19,13 +19,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BookingOutcomeBadge, StatCard } from "@/components/status";
 import { GroupedBarChart, SimpleBarChart } from "@/components/charts";
 import { ReadOnlyNotice } from "@/components/layout/page-header";
-import { ChatPanel } from "@/components/assistant/chat-panel";
-import { VoiceCall } from "@/components/assistant/voice-call";
-import type { ToolTrace } from "@/components/assistant/use-assistant-session";
+import { TestConsole } from "@/components/assistant/test-console";
 import { ALL_TOOLS } from "@/lib/ai/catalog";
 import { SUPPORTED_MODELS } from "@/lib/ai/catalog";
 import type { Assistant, AssistantConfiguration, Conversation, DataFieldKey, KnowledgeEntry } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { saveDataFields, saveModelVoice, savePersona, saveTools, setAssistantActive } from "../actions";
 
 export interface AssistantAnalytics {
@@ -467,55 +464,16 @@ function AnalyticsTab({ analytics: a }: Props) {
 
 /* ------------------------------- H. Testing ------------------------------- */
 function TestingTab({ assistant, config, canManage }: Props) {
-  const [dryRun, setDryRun] = useState(true);
-  const [mode, setMode] = useState<"chat" | "voice">("chat");
-  const [tools, setTools] = useState<ToolTrace[]>([]);
-  const onTools = useCallback((t: ToolTrace[]) => setTools(t), []);
   if (!canManage) return <EmptyState icon={<FlaskConical />} title="Testing is for managers" description="Ask an owner or admin to test this assistant." />;
-  const startUrl = `/api/assistants/${assistant.id}/test/start`;
-  const voiceLang = assistant.language === "ur" && config.voice_language.startsWith("en") ? "ur-PK" : config.voice_language;
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-1 rounded-lg bg-muted p-1">
-          {(["chat", "voice"] as const).map((m) => (
-            <button key={m} onClick={() => { setMode(m); setTools([]); }} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm", mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}>
-              {m === "chat" ? <MessageSquare className="size-4" /> : <Mic className="size-4" />} {m === "chat" ? "Text chat" : "Voice call"}
-            </button>
-          ))}
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Switch checked={dryRun} onCheckedChange={(v) => { setDryRun(v); setTools([]); }} />
-          Dry run (simulate bookings)
-        </label>
-      </div>
-      <p className={cn("rounded-lg px-3 py-2 text-sm", dryRun ? "bg-sky-50 text-sky-800" : "bg-amber-50 text-amber-900")}>
-        {dryRun
-          ? "Dry run: availability is checked against your real schedule and calendar, but bookings, reschedules and cancellations are only simulated. No appointments, calendar events or notifications are created."
-          : "Live mode: confirmed bookings WILL create real appointments, Google Calendar events and customer notifications. Use a test phone number and cancel afterwards."}
-      </p>
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        {mode === "chat" ? (
-          <ChatPanel key={`chat-${dryRun}`} startUrl={startUrl} startBody={{ dryRun, channel: "chat" }} assistantName={assistant.name} onTools={onTools} className="h-[600px]" />
-        ) : (
-          <VoiceCall key={`voice-${dryRun}`} startUrl={startUrl} startBody={{ dryRun }} assistantName={assistant.name}
-            voice={{ language: voiceLang, ttsProvider: config.tts_provider, speed: config.speaking_speed }} onTools={onTools} />
-        )}
-        <Card className="max-h-[600px] gap-3 overflow-hidden">
-          <CardHeader><CardTitle className="text-base">Tool calls</CardTitle><CardDescription>What the assistant executed in this session.</CardDescription></CardHeader>
-          <CardContent className="space-y-2 overflow-y-auto">
-            {tools.length === 0 ? <p className="text-sm text-muted-foreground">No tool calls yet. Ask about availability or prices.</p> : tools.map((t, i) => (
-              <details key={i} className="rounded-lg border p-2 text-xs">
-                <summary className="flex cursor-pointer items-center justify-between gap-2">
-                  <code className="font-medium">{t.name}</code>
-                  <Badge variant={t.ok ? "success" : "danger"}>{t.ok ? "ok" : "failed"}</Badge>
-                </summary>
-                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-muted p-2">{JSON.stringify({ input: t.input, output: t.output }, null, 2)}</pre>
-              </details>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    <TestConsole
+      assistantId={assistant.id}
+      assistantName={assistant.name}
+      voice={{
+        language: assistant.language === "ur" && config.voice_language.startsWith("en") ? "ur-PK" : config.voice_language,
+        ttsProvider: config.tts_provider,
+        speed: config.speaking_speed,
+      }}
+    />
   );
 }

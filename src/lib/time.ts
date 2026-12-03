@@ -123,3 +123,8 @@ export function isValidTimeZone(tz: string): boolean {
     return false;
   }
 }
+
+/** The instant `days` × 24h before `from` (default: now). */
+export function daysAgo(days: number, from: Date = new Date()): Date {
+  return new Date(from.getTime() - days * 86_400_000);
+}

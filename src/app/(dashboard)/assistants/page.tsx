@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/misc";
 import type { Assistant } from "@/lib/types";
 import { SUPPORTED_MODELS } from "@/lib/ai/agent";
+import { daysAgo } from "@/lib/time";
 import { AssistantCardActions, NewAssistantButton } from "./assistant-list-actions";
 
 export const metadata = { title: "AI Assistants" };
@@ -24,7 +25,7 @@ export default async function AssistantsPage() {
       .from("conversations")
       .select("assistant_id, booking_status")
       .eq("is_test", false)
-      .gte("started_at", new Date(Date.now() - 30 * 86400_000).toISOString())
+      .gte("started_at", daysAgo(30).toISOString())
       .limit(5000),
   ]);
   const list = (assistants ?? []) as Assistant[];

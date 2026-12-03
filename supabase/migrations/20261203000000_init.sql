@@ -441,8 +441,9 @@ create table public.notifications (
   created_at timestamptz not null default now()
 );
 create index notifications_salon_idx on public.notifications (salon_id, created_at desc);
-create unique index notifications_one_reminder_idx
-  on public.notifications (appointment_id, channel) where type = 'reminder' and status = 'sent';
+-- Reminder de-duplication is enforced by the atomic claim on appointments.reminder_sent_at
+-- (reset when an appointment is rescheduled, so a moved booking gets a fresh reminder).
+create index notifications_appointment_idx on public.notifications (appointment_id, type);
 
 -- ---------------------------------------------------------------------
 -- 18. booking_logs (audit trail of every booking operation)
