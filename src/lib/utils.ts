@@ -70,6 +70,12 @@ export function slugify(input: string): string {
 }
 
 export function errorMessage(e: unknown): string {
+  // Validation errors (zod) carry a list of issues; show the first one, not the raw JSON.
+  const issues = (e as { issues?: { message?: string; path?: PropertyKey[] }[] } | null)?.issues;
+  if (Array.isArray(issues) && issues[0]?.message) {
+    const field = issues[0].path?.map(String).join(".");
+    return field ? `${field}: ${issues[0].message}` : issues[0].message;
+  }
   if (e instanceof Error) return e.message;
   if (typeof e === "string") return e;
   if (e && typeof e === "object" && "message" in e) return String((e as { message: unknown }).message);
