@@ -1,7 +1,7 @@
 # Step 1 — Create the Laravel Project
 
 **Project:** AI Salon Booking Assistant
-**Business:** Hair Salon, Okara, Punjab, Pakistan
+**Business:** Luxe Salon, Okara, Punjab, Pakistan
 **Open:** Monday to Sunday, 10am to 10pm
 
 ---
@@ -119,7 +119,7 @@ DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
 
 # Salon details (we will use these later)
-SALON_NAME="Okara Hair Salon"
+SALON_NAME="Luxe Salon"
 SALON_CITY="Okara, Punjab, Pakistan"
 SALON_OPEN_TIME=10:00
 SALON_CLOSE_TIME=22:00

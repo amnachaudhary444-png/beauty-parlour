@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salon AI Console</title>
+<title>Luxe Salon — AI Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm admin console for the salon owner — clear, quiet, trustworthy
-   IDEA: a control desk where you shape one assistant and test it live
+/* VOICE: calm control desk for the owner of Luxe Salon
+   IDEA: the salon's back office: a black lacquer sidebar, ivory paper, gold details
    PICTURE: the assistant editor itself, with a live test chat beside it
-   COLOUR and TYPE: white/soft rose ground, plum primary, gold accent; Inter
-   LAYOUT: icon rail · assistant list · editor with tabs · slide-in test chat */
+   COLOUR and TYPE: warm black, ivory, champagne gold; Bodoni Moda titles, Manrope text
+   LAYOUT: sidebar · assistant list · editor with tabs · slide-in test chat */
 :root{color-scheme:light dark;
-  --bg:light-dark(#faf6f7,#17101a);--panel:light-dark(#ffffff,#211723);--soft:light-dark(#f6eef0,#2b1e2d);
-  --ink:light-dark(#2a1520,#f5e9ee);--muted:light-dark(#7d6670,#b9a1ab);--line:light-dark(#ecdfe3,#3a2a3c);
-  --plum:light-dark(#6d2f47,#e3a3bb);--plum-bg:light-dark(#6d2f47,#8e3b56);--plum-soft:light-dark(#f8e7ec,#3a2232);
-  --gold:light-dark(#a8763f,#d9b48c);--ok:light-dark(#227a52,#6fd3a0);--ok-soft:light-dark(#e4f4ec,#1d3a2c);
-  --warn:light-dark(#9a5b00,#f0c170);--warn-soft:light-dark(#fdf1dc,#3a2e17);--bad:light-dark(#b23b4e,#ff8fa0)}
+  --bg:light-dark(#f6f2ea,#12100e);--panel:light-dark(#fffdf8,#1b1815);--soft:light-dark(#efe8db,#25211d);
+  --ink:light-dark(#1d1915,#f3ede3);--muted:light-dark(#74695b,#a59d90);--line:light-dark(#e4dccd,#332d27);
+  --plum:light-dark(#8f7444,#e3cc98);--plum-bg:light-dark(#12100e,#c8a96a);--plum-soft:light-dark(#f1e7d2,#2d271d);
+  --gold:light-dark(#b0904f,#c8a96a);--ok:light-dark(#22764f,#7fc8a0);--ok-soft:light-dark(#e3f1e8,#1c3326);
+  --warn:light-dark(#94600c,#f0c170);--warn-soft:light-dark(#fbefd9,#3a2e17);--bad:light-dark(#b23b3b,#f08a8a);
+  --serif:'Bodoni Moda',Didot,Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -29,18 +30,18 @@ svg{flex:none}
 .app{display:grid;grid-template-columns:84px 300px minmax(0,1fr);height:100vh}
 
 /* Rail */
-.rail{background:var(--plum-bg);color:#fbe9ef;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;overflow-y:auto}
-.logo{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin-bottom:14px;color:#f1cf9f}
+.rail{background:#12100e;color:#e7dfd1;border-right:1px solid #2a251f;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;overflow-y:auto}
+.logo{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#e3cc98,#c8a96a);display:grid;place-items:center;margin-bottom:16px;color:#12100e;font-family:var(--serif);font-size:22px;font-weight:600;text-decoration:none}
 .rail button{width:68px;padding:9px 0 7px;border:0;border-radius:12px;background:none;color:inherit;opacity:.72;display:grid;justify-items:center;gap:4px;font-size:11px;font-weight:500}
 .rail button:hover{opacity:1;background:rgba(255,255,255,.08)}
-.rail button.on{opacity:1;background:rgba(255,255,255,.18)}
+.rail button.on{opacity:1;background:rgba(200,169,106,.16);color:#e3cc98}
 .rail .sp{flex:1}
 
 /* List */
 .list{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
 .list-head{display:flex;align-items:center;justify-content:space-between;padding:20px 18px 12px}
-h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
-h2{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+h1{font-family:var(--serif);font-size:24px;font-weight:600}
+h2{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.1}
 h3{font-size:15px;font-weight:600}
 .search{margin:0 18px 10px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--muted)}
 .search input{border:0;background:none;padding:10px 0;width:100%;outline:none;font-size:14px}
@@ -61,7 +62,7 @@ h3{font-size:15px;font-weight:600}
 .acts{display:flex;gap:8px;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--panel);min-height:40px}
 .btn:hover{background:var(--soft)}
-.btn.pri{background:var(--plum-bg);border-color:transparent;color:#fff}
+.btn.pri{background:var(--plum-bg);border-color:transparent;color:light-dark(#f3ede3,#12100e)}
 .btn.pri:hover{filter:brightness(1.1)}
 .btn.sm{padding:6px 12px;min-height:34px;font-size:13px}
 .btn.ghost{border-color:transparent;background:none}
@@ -107,7 +108,7 @@ tr:last-child td{border-bottom:0}
 .add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
 .add input{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
-.stat b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.stat b{display:block;font-family:var(--serif);font-size:34px;font-weight:600;margin-top:4px}
 .stat span{color:var(--muted);font-size:13px}
 .banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;margin-bottom:20px}
 .sample{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -123,7 +124,7 @@ tr:last-child td{border-bottom:0}
 .dh small{display:block;color:var(--muted);font-size:12px}
 .chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .m{max-width:85%;padding:9px 13px;border-radius:16px;font-size:14px;white-space:pre-line}
-.m.u{align-self:flex-end;background:var(--plum-bg);color:#fff;border-bottom-right-radius:5px}
+.m.u{align-self:flex-end;background:var(--plum-bg);color:light-dark(#f3ede3,#12100e);border-bottom-right-radius:5px}
 .m.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
 .t{align-self:flex-start;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;color:var(--gold);border:1px dashed var(--gold);border-radius:8px;padding:3px 8px}
 .sugg{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
@@ -165,7 +166,7 @@ tr:last-child td{border-bottom:0}
 
 <div class="app">
   <nav class="rail" aria-label="Main">
-    <a class="logo" href="/" aria-label="Open the website" style="color:inherit"><svg width="22" height="22"><use href="#scis"/></svg></a>
+    <a class="logo" href="/" aria-label="Open the website">L</a>
     <button data-view="dash"><svg width="20" height="20"><use href="#home"/></svg>Dashboard</button>
     <button data-view="assist" class="on"><svg width="20" height="20"><use href="#bot"/></svg>Assistants</button>
     <button data-view="appts"><svg width="20" height="20"><use href="#cal"/></svg>Bookings</button>
@@ -211,23 +212,23 @@ const TOOLS = [
 ];
 const base = (name, lang, first) => ({name, lang, status:'Active', version:1, speaks:'assistant', first,
   tone:'Polite and short', model:'claude-sonnet-5-5', temp:0.3, maxTok:300,
-  prompt:'You are the booking assistant for a hair salon in Okara, Punjab. Open Monday to Sunday, 10am to 10pm.\nAnswer only from the FAQs, the services list and tool results. Never guess. If you do not know, use request_callback.',
+  prompt:'You are the booking assistant for Luxe Salon, a hair salon in Okara, Punjab. Open Monday to Sunday, 10am to 10pm.\nAnswer only from the FAQs, the services list and tool results. Never guess. If you do not know, use request_callback.',
   rules:Object.fromEntries(RULES.map(r => [r[0], true])), tools:{check_availability:true, book_appointment:true, request_callback:true},
   fields:{name:true, phone:true, service:true, date:true, time:true, notes:false}});
 let S;
-try { S = JSON.parse(localStorage.getItem('salonConsole') || 'null'); } catch(e) {}
+try { S = JSON.parse(localStorage.getItem('luxeConsole') || 'null'); } catch(e) {}
 if (!S) S = {
   cur:0, view:'assist', tab:'persona', dirty:false,
   assistants:[
-    base('Salon Assistant — Roman Urdu','auto','Assalam o alaikum! Okara Hair Salon mein khush aamdeed. Main aap ki kya madad kar sakta hoon?'),
-    base('Salon Assistant — English','en','Hello! Welcome to Okara Hair Salon. How can I help you today?'),
+    base('Salon Assistant — Roman Urdu','auto','Assalam o alaikum! Luxe Salon mein khush aamdeed. Main aap ki kya madad kar sakta hoon?'),
+    base('Salon Assistant — English','en','Hello! Welcome to Luxe Salon. How can I help you today?'),
     Object.assign(base('Callback Follow-up','auto','Hello! You asked us to call you back. How can we help?'),{status:'Draft',speaks:'customer'}),
   ],
   services:[{n:'Haircut',p:500,m:30},{n:'Beard Trim',p:300,m:20},{n:'Hair Color',p:1500,m:90},{n:'Facial',p:2000,m:60}],
   faqs:[{q:'Haircut price?',a:'Rs. 500'},{q:'Beard trim price?',a:'Rs. 300'},{q:'Hair color time?',a:'1.5 hours'},{q:'Facial price?',a:'Rs. 2000'},{q:'Booking ke liye kya chahiye?',a:'Name, phone, service, date, time'}],
   cal:{connected:false, id:'', tz:'Asia/Karachi', open:'10:00', close:'22:00', slot:30},
 };
-const save = () => { try { localStorage.setItem('salonConsole', JSON.stringify(S)); } catch(e) {} };
+const save = () => { try { localStorage.setItem('luxeConsole', JSON.stringify(S)); } catch(e) {} };
 const A = () => S.assistants[S.cur];
 const $ = id => document.getElementById(id);
 const main = $('main');
@@ -336,7 +337,7 @@ function render(){
       <div class="tabs" role="tablist">${TABS.map(([k,t]) => `<button role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>
       <div class="body"><div class="wrap">${tabBody()}</div></div>`;
   } else if (S.view === 'dash'){
-    main.innerHTML = `<div class="top"><div><h2>Dashboard</h2><div class="meta">Okara Hair Salon · Monday to Sunday, 10am–10pm</div></div></div>
+    main.innerHTML = `<div class="top"><div><h2>Dashboard</h2><div class="meta">Luxe Salon · Monday to Sunday, 10am–10pm</div></div></div>
       <div class="body"><div class="wrap">
         <div class="stats">${[['Bookings this week','24'],['Chats today','61'],['Callbacks waiting','2'],['Booked by AI','78%']].map(([l,v]) => `<div class="card stat"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
         <div class="sec"><h3 style="margin-bottom:12px">Next bookings</h3>${table(['Name','Service','Date','Time','Status'], SAMPLE_APPTS.map(r => [r[0],r[2],r[3],r[4],r[5]]))}</div>
@@ -352,7 +353,7 @@ function render(){
   } else {
     main.innerHTML = `<div class="top"><div><h2>Settings</h2><div class="meta">Salon details</div></div></div>
       <div class="body"><div class="wrap"><div class="card">
-        <div class="f"><label>Salon name</label><input value="Okara Hair Salon" readonly></div>
+        <div class="f"><label>Salon name</label><input value="Luxe Salon" readonly></div>
         <div class="f"><label>City</label><input value="Okara, Punjab, Pakistan" readonly></div>
         <div class="f"><label>Hours</label><input value="Monday to Sunday, 10:00 AM – 10:00 PM" readonly></div>
         <button class="btn" id="resetAll">Reset demo data</button></div></div></div>`;
@@ -381,7 +382,7 @@ main.addEventListener('click', e => {
   if (b.dataset.try){ const t = TOOLS.find(x => x.id === b.dataset.try), o = $('out-' + t.id);
     o.hidden = false; o.textContent = `→ ${t.id}(${JSON.stringify(t.ex, null, 1)})\n\n← ${JSON.stringify(t.out, null, 1)}\n\n(Sample result — the real call is built in Step 5.)`; }
   if (b.dataset.del){ S.faqs.splice(+b.dataset.del, 1); save(); render(); toast('FAQ deleted'); }
-  if (b.id === 'resetAll'){ try { localStorage.removeItem('salonConsole'); } catch(err) {} location.reload(); }
+  if (b.id === 'resetAll'){ try { localStorage.removeItem('luxeConsole'); } catch(err) {} location.reload(); }
 });
 main.addEventListener('submit', e => {
   if (e.target.id !== 'addFaq') return; e.preventDefault();

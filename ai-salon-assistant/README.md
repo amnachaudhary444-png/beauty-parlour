@@ -3,7 +3,7 @@
 An AI chatbot for a hair salon website. It answers questions and books appointments.
 Every booking is added to Google Calendar.
 
-**Salon:** Okara, Punjab, Pakistan · **Open:** Monday–Sunday, 10am–10pm
+**Salon:** Luxe Salon, Okara, Punjab, Pakistan · **Open:** Monday–Sunday, 10am–10pm
 
 | Service    | Price    |
 |------------|----------|
