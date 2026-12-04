@@ -1,0 +1,7 @@
+# Never commit keys or secrets
+.env
+.env.*
+*service-account*.json
+*-key.json
+node_modules/
+.vercel/
