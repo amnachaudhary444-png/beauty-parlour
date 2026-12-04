@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luxe Salon – Dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rose:#8e3b56; --rose-dk:#7a3049; --rose-lt:#f6e3e8; --plum:#5a2a3a; --gold:#b8865b;
+  --bg:#fdf3f3; --surface:#ffffff; --line:#f0dfe2; --grid:#f3e9ea;
+  --ink:#3d2530; --ink-2:#7a5c66; --ink-3:#9b8289;
+  --good:#2e7d4f; --good-bg:#e7f4ec; --warn:#a86300; --warn-bg:#fdf1dc; --bad:#b3261e; --bad-bg:#fbe6e4; --info:#3b5b9a; --info-bg:#e8eef9;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Montserrat',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.serif{font-family:'Cormorant Garamond',serif}
+.app{display:grid;grid-template-columns:88px 330px 1fr;min-height:100vh}
+.app.no-panel{grid-template-columns:88px 1fr}
+.app.no-panel .panel{display:none}
+
+/* Icon rail */
+.rail{background:linear-gradient(180deg,#8e3b56,#6b2b40);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;position:sticky;top:0;height:100vh}
+.logo{width:56px;height:56px;border-radius:50%;background:#fbe9ea;color:var(--rose);display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;margin-bottom:14px}
+.rbtn{width:78px;border:0;background:none;color:#f8e3e8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;font-size:12px;font-weight:500}
+.rbtn svg{width:22px;height:22px}
+.rbtn:hover{background:rgba(255,255,255,.1)}
+.rbtn[aria-current="page"]{background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.rail .spacer{flex:1}
+.rbtn:focus-visible,.chip:focus-visible,.mini:focus-visible,.aitem:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Assistants panel */
+.panel{background:var(--surface);border-right:1px solid var(--line);padding:26px 22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel-head h2{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--plum)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--rose);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;text-decoration:none}
+.btn:hover{background:var(--rose-dk)}
+.btn.ghost{background:var(--surface);color:var(--plum);border:1px solid var(--line)}
+.btn.ghost:hover{background:#fbf0f2}
+.search{width:100%;border:1px solid #ecd3d9;border-radius:12px;padding:12px 14px 12px 40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239b8289' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;margin-bottom:18px}
+.search:focus{outline:2px solid var(--gold);outline-offset:1px}
+.aitem{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 10px;border-radius:12px}
+.aitem:hover{background:#fbf0f2}
+.aitem[aria-current="true"]{background:var(--rose-lt)}
+.aitem .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aitem b{font-weight:500;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aitem small{display:block;color:var(--ink-3);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 11px;font-size:13px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-good{background:var(--good-bg);color:var(--good)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-bad{background:var(--bad-bg);color:var(--bad)} .p-info{background:var(--info-bg);color:var(--info)}
+.p-draft{background:#fbf0dc;color:#8a5a00}.p-draft::before{display:none}
+
+/* Main */
+main{padding:30px 40px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.top h1{font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:700;color:var(--plum);line-height:1}
+.top p{color:var(--ink-2);margin-top:6px}
+h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile .label{color:var(--ink-2);font-size:15px}
+.tile .value{font-size:40px;font-weight:600;color:var(--plum);margin-top:10px;line-height:1.1}
+.tile .note{font-size:12px;color:var(--ink-3);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+@media (max-width:1250px){.tiles{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card-head h4{font-size:15px;font-weight:600}
+.card-head .sub{font-size:12px;color:var(--ink-3)}
+.toggle{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.toggle:hover{background:#fbf0f2}
+.foot-note{margin-top:22px;color:var(--ink-2);font-size:13px}
+
+/* Charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%}
+.chart .bar{fill:var(--rose)}
+.chart .bar:hover,.chart .bar:focus{opacity:.78;outline:none}
+.chart .hit{fill:transparent}
+.axis text{fill:var(--ink-3);font-size:11px;font-variant-numeric:tabular-nums}
+.axis line{stroke:var(--grid);stroke-width:1}
+.vlabel{fill:var(--ink);font-size:11px;font-weight:600}
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:10px;font-size:13px}
+.hrow .name{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htrack{display:flex;align-items:center;gap:8px;min-width:0}
+.hbar{height:14px;background:var(--rose);border-radius:0 4px 4px 0;min-width:2px;outline:none}
+.hbar:hover,.hbar:focus{opacity:.78}
+.hval{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.tip{position:fixed;pointer-events:none;background:var(--plum);color:#fff;padding:8px 11px;border-radius:8px;font-size:12px;line-height:1.45;box-shadow:0 8px 20px rgba(60,20,35,.25);z-index:50;opacity:0;transition:opacity .1s;white-space:nowrap}
+
+/* Tables */
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink-2);padding:14px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .muted{color:var(--ink-3);font-size:13px}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.mini:hover{background:#fbf0f2;color:var(--ink)}
+.empty{padding:34px;text-align:center;color:var(--ink-3)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.fsearch{margin-left:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:220px;background:var(--surface)}
+.fsearch:focus{outline:2px solid var(--gold)}
+
+/* Assistant editor */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 14px;color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--rose);border-color:var(--rose)}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.field .hint{font-size:12px;color:var(--ink-3);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;border:1px solid #ecd3d9;border-radius:10px;padding:10px 12px;background:#fff}
+.field textarea{min-height:120px;resize:vertical;line-height:1.5}
+.field textarea.tall{min-height:320px;font-size:13px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.saved{font-size:12px;color:var(--good);margin-left:10px;opacity:0;transition:opacity .2s}
+.tool{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tool:last-child{border-bottom:0}
+.tool b{font-weight:600}.tool small{display:block;color:var(--ink-3)}
+.faq{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}
+.faq:last-child{border-bottom:0}
+.faq b{font-weight:600;display:block}.faq p{color:var(--ink-2);font-size:13px}
+[hidden]{display:none!important}
+
+/* Mobile */
+@media (max-width:900px){
+  .app,.app.no-panel{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:2px}
+  .logo{width:40px;height:40px;font-size:22px;margin:0 6px 0 0;flex:none}
+  .rbtn{width:auto;min-width:64px;font-size:11px;padding:6px}
+  .rail .spacer{display:none}
+  .panel{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .app.mobile-hide-panel .panel{display:none}
+  main{padding:20px 14px 40px}
+  .top h1{font-size:36px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile .value{font-size:32px}
+  .row2{grid-template-columns:1fr}
+  .fsearch{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="rail" aria-label="Main">
+    <div class="logo" aria-hidden="true">L</div>
+    <button class="rbtn" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</button>
+    <button class="rbtn" data-view="assistants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Assistants</button>
+    <button class="rbtn" data-view="bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings</button>
+    <button class="rbtn" data-view="callbacks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Callbacks</button>
+    <button class="rbtn" data-view="faqs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>FAQs</button>
+    <div class="spacer"></div>
+    <button class="rbtn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
+
+  <aside class="panel" aria-label="Assistants">
+    <div class="panel-head"><h2>Assistants</h2><button class="btn" id="new-asst">＋ New</button></div>
+    <input class="search" id="asst-q" type="search" placeholder="Search assistants" aria-label="Search assistants">
+    <div id="asst-list"></div>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="view-dashboard">
+      <div class="top"><div><h1>Dashboard</h1><p>Luxe Salon · Open days are set in Google Calendar</p></div></div>
+      <div class="tiles">
+        <div class="card tile"><div class="label">Bookings this week</div><div class="value" id="k-week"></div><div class="note" id="k-week-note"></div></div>
+        <div class="card tile"><div class="label">AI calls today</div><div class="value" id="k-calls"></div><div class="note" id="k-calls-note"></div></div>
+        <div class="card tile"><div class="label">Callbacks waiting</div><div class="value" id="k-cb"></div><div class="note">Calls staff must return</div></div>
+        <div class="card tile"><div class="label">Booked by AI</div><div class="value" id="k-ai"></div><div class="note">Share of AI calls, last 7 days</div></div>
+      </div>
+
+      <h3 class="sec">Next bookings</h3>
+      <div class="tcard"><div class="tbl-wrap" id="next-table"></div></div>
+
+      <h3 class="sec">Performance</h3>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><div><h4>Daily revenue</h4><div class="sub">Completed appointments, last 14 days (Rs)</div></div><button class="toggle" data-toggle="rev">View as table</button></div>
+          <div class="chart" id="rev-chart"></div><div id="rev-table" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h4>Bookings by service</h4><div class="sub">Last 30 days</div></div><button class="toggle" data-toggle="svc">View as table</button></div>
+          <div class="hbars" id="svc-chart"></div><div id="svc-table" hidden></div>
+        </div>
+      </div>
+      <p class="foot-note">Sample numbers and bookings for this demo. Real bookings live in Google Calendar.</p>
+    </section>
+
+    <!-- ASSISTANT EDITOR -->
+    <section id="view-assistants" hidden>
+      <div class="top">
+        <div><h1 id="a-title"></h1><p id="a-sub"></p></div>
+        <div><span class="saved" id="a-saved">Saved ✓</span> <button class="btn ghost" id="a-toggle"></button> <button class="btn" id="a-save">Save</button></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="persona" aria-selected="true">Persona</button>
+        <button class="tab" role="tab" data-tab="voice" aria-selected="false">Model &amp; Voice</button>
+        <button class="tab" role="tab" data-tab="tools" aria-selected="false">Tools</button>
+        <button class="tab" role="tab" data-tab="phone" aria-selected="false">Telephony</button>
+      </div>
+      <div class="card" data-pane="persona">
+        <div class="row2">
+          <div class="field"><label for="f-name">Name</label><input id="f-name"></div>
+          <div class="field"><label for="f-lang">Language</label><select id="f-lang"><option>Roman Urdu</option><option>English</option><option>Auto (caller's language)</option></select></div>
+        </div>
+        <div class="field"><label for="f-first">First message</label><div class="hint">The assistant speaks first and says this when it picks up.</div><textarea id="f-first"></textarea></div>
+        <div class="field"><label for="f-prompt">Instructions (system prompt)</label><div class="hint">How the assistant behaves. Copy this into Vapi when you go live.</div><textarea id="f-prompt" class="tall"></textarea></div>
+      </div>
+      <div class="card" data-pane="voice" hidden>
+        <div class="row2">
+          <div class="field"><label for="f-model">Model</label><select id="f-model"><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option></select></div>
+          <div class="field"><label for="f-voice">Voice</label><select id="f-voice"><option>Female · warm · multilingual</option><option>Female · calm · English</option></select></div>
+        </div>
+        <p class="foot-note" style="margin-top:0">In the live setup these are chosen in Vapi. This demo only stores them in your browser.</p>
+      </div>
+      <div class="card" data-pane="tools" hidden>
+        <div class="tool"><div><b>Google Calendar · Check availability</b><small>Finds free slots before booking</small></div><span class="pill p-good">Connected</span></div>
+        <div class="tool"><div><b>Google Calendar · Create event</b><small>Adds the booking to the salon calendar</small></div><span class="pill p-good">Connected</span></div>
+        <div class="tool"><div><b>Callback request</b><small>Saves the caller's number for staff to call back</small></div><span class="pill p-good">Connected</span></div>
+      </div>
+      <div class="card" data-pane="phone" hidden>
+        <div class="tool"><div><b>Phone number</b><small>+92 300 0000000 (demo)</small></div><span class="pill p-info">Forwarded</span></div>
+        <div class="tool"><div><b>When to answer</b><small>When staff do not pick up within 20 seconds</small></div></div>
+      </div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section id="view-bookings" hidden>
+      <div class="top"><div><h1>Bookings</h1><p>Mark visits as completed or cancelled. Changes are saved in this browser.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="reset">Reset demo data</button><a class="btn" href="https://calendar.app.google/jUTCTPNJbFuyD32g9" target="_blank" rel="noopener">＋ New booking</a></div></div>
+      <div class="filters" role="group" aria-label="Filter bookings">
+        <button class="chip" data-f="upcoming" aria-pressed="true">Upcoming</button>
+        <button class="chip" data-f="today" aria-pressed="false">Today</button>
+        <button class="chip" data-f="completed" aria-pressed="false">Completed</button>
+        <button class="chip" data-f="cancelled" aria-pressed="false">Cancelled</button>
+        <button class="chip" data-f="all" aria-pressed="false">All</button>
+        <input class="fsearch" id="q" type="search" placeholder="Search name or service…" aria-label="Search bookings">
+      </div>
+      <div class="tcard"><div class="tbl-wrap" id="appt-table"></div></div>
+    </section>
+
+    <!-- CALLBACKS -->
+    <section id="view-callbacks" hidden>
+      <div class="top"><div><h1>Callbacks</h1><p>Callers the AI could not fully help. Call them back, then mark them done.</p></div></div>
+      <div class="tcard"><div class="tbl-wrap" id="cb-table"></div></div>
+      <h3 class="sec">All AI calls, last 7 days</h3>
+      <div class="tcard"><div class="tbl-wrap" id="call-table"></div></div>
+    </section>
+
+    <!-- FAQS -->
+    <section id="view-faqs" hidden>
+      <div class="top"><div><h1>FAQs</h1><p>Answers the AI receptionist gives to common questions.</p></div><button class="btn" id="faq-add">＋ Add FAQ</button></div>
+      <div class="card" id="faq-form" hidden>
+        <div class="field"><label for="faq-q">Question</label><input id="faq-q"></div>
+        <div class="field"><label for="faq-a">Answer</label><textarea id="faq-a"></textarea></div>
+        <button class="btn" id="faq-save">Save FAQ</button> <button class="btn ghost" id="faq-cancel">Cancel</button>
+      </div>
+      <div class="card" id="faq-list" style="margin-top:16px"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" hidden>
+      <div class="top"><div><h1>Settings</h1><p>Salon details used by the website and the AI receptionist.</p></div></div>
+      <div class="card">
+        <div class="tool"><div><b>Salon name</b><small>Luxe Salon</small></div></div>
+        <div class="tool"><div><b>Address</b><small>Shop 12, Main Boulevard, Gulberg III, Lahore (demo)</small></div></div>
+        <div class="tool"><div><b>Phone / WhatsApp</b><small>+92 300 0000000 (demo)</small></div></div>
+        <div class="tool"><div><b>Open days</b><small>Set in the Google Calendar booking schedule</small></div><a class="btn ghost" href="https://calendar.google.com" target="_blank" rel="noopener">Open Google Calendar ↗</a></div>
+        <div class="tool"><div><b>Website</b><small>Public booking site</small></div><a class="btn ghost" href="index.html">Open website</a></div>
+      </div>
+      <p class="foot-note">This is a demo dashboard: data is sample data and changes are stored only in this browser. A real dashboard needs a login and a database.</p>
+    </section>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+/* ===================== Demo data ===================== */
+const SERVICES = [
+  {name:'Haircut',cat:'Hair',price:1500,mins:60},
+  {name:'Blow-dry',cat:'Hair',price:1200,mins:45},
+  {name:'Hair colour',cat:'Hair',price:4500,mins:120},
+  {name:'Keratin treatment',cat:'Hair',price:12000,mins:180},
+  {name:'Party makeup',cat:'Makeup',price:6000,mins:90},
+  {name:'Engagement makeup',cat:'Makeup',price:15000,mins:120},
+  {name:'Bridal makeup',cat:'Makeup',price:35000,mins:180},
+  {name:'Facial',cat:'Skin',price:2500,mins:60},
+  {name:'Threading',cat:'Skin',price:300,mins:15},
+  {name:'Waxing',cat:'Skin',price:1200,mins:45},
+  {name:'Manicure',cat:'Nails',price:1800,mins:45},
+  {name:'Pedicure',cat:'Nails',price:2200,mins:60},
+  {name:'Nail art',cat:'Nails',price:1500,mins:60},
+];
+// Relative popularity of each service above.
+const WEIGHTS = [9,6,4,2,5,2,1,10,12,6,6,5,3];
+const NAMES = ['Ayesha','Fatima','Hira','Mahnoor','Zainab','Iqra','Maryam','Areeba','Noor','Amna','Sadia','Rabia','Kiran','Hafsa','Laiba','Mehwish','Anum','Sidra','Komal'];
+const SURN = ['Khan','Ahmed','Malik','Raza','Shah','Butt','Qureshi','Sheikh','Chaudhry','Iqbal','Hussain','Javed'];
+
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function pickW(r){ const tot=WEIGHTS.reduce((a,b)=>a+b,0); let x=r()*tot; for(let i=0;i<WEIGHTS.length;i++){ x-=WEIGHTS[i]; if(x<0) return SERVICES[i]; } return SERVICES[0]; }
+const pick = (r,a)=>a[Math.floor(r()*a.length)];
+
+const now = new Date();
+const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const dayMs = 864e5;
+const dkey = d => d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+
+function buildAppointments(){
+  const list=[];
+  for(let off=-29; off<=6; off++){
+    const day=new Date(today0.getTime()+off*dayMs);
+    const r=rng(day.getFullYear()*1000+day.getMonth()*40+day.getDate());
+    const n = 3 + Math.floor(r()*5) + (day.getDay()===6||day.getDay()===0 ? 2 : 0);
+    const used=new Set();
+    for(let i=0;i<n;i++){
+      let h; do{ h=11+Math.floor(r()*9); }while(used.has(h) && used.size<9); used.add(h);
+      const start=new Date(day); start.setHours(h, r()<.5?0:30);
+      const svc=pickW(r);
+      const past = start < now;
+      let status;
+      if(past){ const x=r(); status = x<.86?'completed':'cancelled'; }
+      else { status = r()<.8?'confirmed':'pending'; }
+      list.push({
+        id: dkey(day)+'-'+i,
+        name: pick(r,NAMES)+' '+pick(r,SURN),
+        phone: '+92 3'+Math.floor(r()*10)+Math.floor(r()*10)+' ••••'+String(Math.floor(r()*900)+100),
+        svc, start, status,
+        source: r()<.35 ? 'AI call' : (r()<.7 ? 'Website' : 'Walk-in'),
+      });
+    }
+  }
+  return list.sort((a,b)=>a.start-b.start);
+}
+
+const STORE='luxe-dashboard-status';
+let overrides = JSON.parse(localStorage.getItem(STORE)||'{}');
+let APPTS = buildAppointments();
+function statusOf(a){ return overrides[a.id] || a.status; }
+
+/* ===================== Formatting ===================== */
+const fmtRs = n => 'Rs ' + n.toLocaleString('en-PK');
+const fmtCompact = n => n>=1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M' : n>=1e4 ? Math.round(n/1e3)+'K' : n>=1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,'')+'K' : String(n);
+const fmtDay = d => d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fmtTime = d => d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sameDay = (a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+
+const PILL = {
+  confirmed:['p-good','Confirmed'], pending:['p-warn','Pending'], completed:['p-info','Completed'], cancelled:['p-bad','Cancelled'],
+  booked:['p-good','Booked'], answered:['p-info','Answered'], transferred:['p-warn','Callback needed'], done:['p-good','Called back'],
+};
+const pill = s => `<span class="pill ${PILL[s][0]}">${PILL[s][1]}</span>`;
+
+/* ===================== Tooltip ===================== */
+const tip=document.getElementById('tip');
+function showTip(html, x, y){ tip.innerHTML=html; tip.style.opacity=1;
+  const w=tip.offsetWidth, h=tip.offsetHeight;
+  tip.style.left=Math.min(window.innerWidth-w-8, Math.max(8, x-w/2))+'px';
+  tip.style.top=Math.max(8, y-h-12)+'px'; }
+function hideTip(){ tip.style.opacity=0; }
+function bindTip(el, html){
+  el.addEventListener('pointermove', e=>showTip(html, e.clientX, e.clientY));
+  el.addEventListener('pointerleave', hideTip);
+  el.addEventListener('focus', ()=>{ const r=el.getBoundingClientRect(); showTip(html, r.left+r.width/2, r.top); });
+  el.addEventListener('blur', hideTip);
+}
+
+function revenueSeries(){
+  const out=[];
+  for(let off=-13; off<=0; off++){
+    const d=new Date(today0.getTime()+off*dayMs);
+    const v=APPTS.filter(a=>sameDay(a.start,d) && statusOf(a)==='completed').reduce((s,a)=>s+a.svc.price,0);
+    out.push({d,v});
+  }
+  return out;
+}
+
+function niceMax(v){ if(v<=0) return 1000; const p=Math.pow(10,Math.floor(Math.log10(v))); const m=v/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
+
+function renderRevenue(){
+  const host=document.getElementById('rev-chart');
+  const data=revenueSeries();
+  const W=Math.max(300, host.clientWidth||600), H=240, padL=48, padR=8, padT=22, padB=28;
+  const max=niceMax(Math.max(...data.map(d=>d.v)));
+  const iw=W-padL-padR, ih=H-padT-padB, band=iw/data.length, bw=Math.min(24, band*0.6);
+  const y=v=>padT+ih-(v/max)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Daily revenue for the last 14 days"><g class="axis">`;
+  for(let i=0;i<=4;i++){ const v=max*i/4, yy=y(v); s+=`<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}"/><text x="${padL-8}" y="${yy+4}" text-anchor="end">${fmtCompact(v)}</text>`; }
+  data.forEach((d,i)=>{ if((data.length-1-i)%(W<520?4:2)===0){ s+=`<text x="${padL+band*i+band/2}" y="${H-8}" text-anchor="middle">${d.d.getDate()} ${d.d.toLocaleDateString('en-GB',{month:'short'})}</text>`; } });
+  s+='</g>';
+  const maxIdx=data.reduce((m,d,i)=>d.v>data[m].v?i:m,0);
+  data.forEach((d,i)=>{
+    const x=padL+band*i+(band-bw)/2, top=y(d.v), h=padT+ih-top, r=Math.min(4,h);
+    if(d.v>0) s+=`<path class="bar" data-i="${i}" tabindex="0" aria-label="${fmtDay(d.d)}: ${fmtRs(d.v)}" d="M${x},${padT+ih} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${padT+ih} Z"/>`;
+    s+=`<rect class="hit" data-i="${i}" x="${padL+band*i}" y="${padT}" width="${band}" height="${ih}"/>`;
+  });
+  const m=data[maxIdx]; if(m.v>0) s+=`<text class="vlabel" x="${padL+band*maxIdx+band/2}" y="${y(m.v)-7}" text-anchor="middle">${fmtCompact(m.v)}</text>`;
+  s+='</svg>';
+  host.innerHTML=s;
+  host.querySelectorAll('[data-i]').forEach(el=>{ const d=data[+el.dataset.i];
+    bindTip(el, `<b>${fmtDay(d.d)}</b><br>${fmtRs(d.v)}`); });
+  document.getElementById('rev-table').innerHTML = `<table class="tbl"><thead><tr><th>Day</th><th class="num">Revenue</th></tr></thead><tbody>${
+    data.slice().reverse().map(d=>`<tr><td>${fmtDay(d.d)}</td><td class="num">${fmtRs(d.v)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderServices(){
+  const from=new Date(today0.getTime()-29*dayMs);
+  const rows=SERVICES.map(svc=>{ const list=APPTS.filter(a=>a.svc===svc && a.start>=from && a.start<new Date(today0.getTime()+dayMs));
+    return {svc, n:list.length, rev:list.filter(a=>statusOf(a)==='completed').length*svc.price}; })
+    .filter(r=>r.n>0).sort((a,b)=>b.n-a.n);
+  const max=Math.max(...rows.map(r=>r.n));
+  const host=document.getElementById('svc-chart');
+  host.innerHTML=rows.map((r,i)=>`<div class="hrow"><span class="name" title="${esc(r.svc.name)}">${esc(r.svc.name)}</span>
+    <span class="htrack"><span class="hbar" data-i="${i}" tabindex="0" aria-label="${esc(r.svc.name)}: ${r.n} bookings" style="width:calc((100% - 34px) * ${r.n/max})"></span><span class="hval">${r.n}</span></span></div>`).join('');
+  host.querySelectorAll('.hbar').forEach(el=>{ const r=rows[+el.dataset.i];
+    bindTip(el, `<b>${esc(r.svc.name)}</b> · ${r.svc.cat}<br>${r.n} bookings<br>${fmtRs(r.rev)} earned`); });
+  document.getElementById('svc-table').innerHTML = `<table class="tbl"><thead><tr><th>Service</th><th class="num">Bookings</th><th class="num">Earned</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td>${esc(r.svc.name)}</td><td class="num">${r.n}</td><td class="num">${fmtRs(r.rev)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+
+/* ===================== Assistants ===================== */
+const PROMPT_UR = `You are Sana, the friendly phone receptionist for "Luxe Salon", a ladies beauty salon in Lahore, Pakistan.
+
+LANGUAGE
+- Speak Roman Urdu (Urdu in a friendly, simple style). Switch to English if the caller does.
+- Keep every reply to 1 or 2 short sentences. Use "aap", never "tum".
+
+BOOKING
+1. Ask which service the caller wants.
+2. Ask for the preferred day and time.
+3. Check the open days, then use Check availability. If the slot is taken, offer the two nearest free times.
+4. Take the caller's name and phone number. Read the number back.
+5. Repeat service, day, time and name, and ask "Kya ye theek hai?"
+6. Only after a yes, use Create event. Confirm and say goodbye.
+
+RULES
+- Never invent prices or information. Use the FAQs and the price list.
+- If the caller wants a person, or something you cannot do, use Callback request.`;
+const DEFAULT_ASSISTANTS = [
+  {id:'a1', name:'Salon Assistant — Roman Urdu', lang:'Roman Urdu', status:'active', model:'claude-sonnet-5-5', voice:'Female · warm · multilingual',
+   first:'Assalam-o-Alaikum! Luxe Salon mein call karne ka shukriya. Main aap ki kya madad kar sakti hoon?', prompt:PROMPT_UR},
+  {id:'a2', name:'Salon Assistant — English', lang:'English', status:'active', model:'claude-sonnet-5-5', voice:'Female · calm · English',
+   first:'Hello, thank you for calling Luxe Salon. How may I help you today?', prompt:PROMPT_UR.replace('Speak Roman Urdu (Urdu in a friendly, simple style). Switch to English if the caller does.','Speak English. Switch to Urdu if the caller does.')},
+  {id:'a3', name:'Callback Follow-up', lang:'Auto (caller\'s language)', status:'draft', model:'claude-sonnet-5-5', voice:'Female · warm · multilingual',
+   first:'Assalam-o-Alaikum, main Luxe Salon se Sana baat kar rahi hoon. Aap ne humein call kiya tha.', prompt:'You call back customers who asked for a callback. Introduce yourself, remind them why they called, and help them book or change their appointment. Keep replies short and polite.'},
+];
+const ASTORE='luxe-dashboard-assistants';
+let ASSTS = JSON.parse(localStorage.getItem(ASTORE)||'null') || structuredClone(DEFAULT_ASSISTANTS);
+let curAsst = ASSTS[0].id;
+const saveAssts = ()=>localStorage.setItem(ASTORE, JSON.stringify(ASSTS));
+const langShort = l => l.startsWith('Auto') ? 'Auto language' : l;
+
+function renderAsstList(){
+  const q=document.getElementById('asst-q').value.trim().toLowerCase();
+  const list=ASSTS.filter(a=>a.name.toLowerCase().includes(q));
+  const onEditor = currentView==='assistants';
+  document.getElementById('asst-list').innerHTML = list.length ? list.map(a=>`<button class="aitem" data-id="${a.id}" aria-current="${onEditor && a.id===curAsst}">
+      <span class="row"><b>${esc(a.name)}</b>${a.status==='active'?'<span class="pill p-good">Active</span>':'<span class="pill p-draft">Draft</span>'}</span>
+      <small>${esc(a.model)} · ${esc(langShort(a.lang))}</small></button>`).join('') : '<div class="empty">No assistants found.</div>';
+}
+document.getElementById('asst-list').addEventListener('click',e=>{ const b=e.target.closest('.aitem'); if(!b) return; curAsst=b.dataset.id; go('assistants'); });
+document.getElementById('asst-q').addEventListener('input',renderAsstList);
+document.getElementById('new-asst').addEventListener('click',()=>{
+  const a={id:'a'+Date.now(), name:'New assistant', lang:'Roman Urdu', status:'draft', model:'claude-sonnet-5-5', voice:'Female · warm · multilingual', first:'Assalam-o-Alaikum! Luxe Salon mein call karne ka shukriya.', prompt:PROMPT_UR};
+  ASSTS.push(a); saveAssts(); curAsst=a.id; go('assistants'); document.getElementById('f-name').select();
+});
+
+function renderEditor(){
+  const a=ASSTS.find(x=>x.id===curAsst) || ASSTS[0]; curAsst=a.id;
+  document.getElementById('a-title').textContent=a.name;
+  document.getElementById('a-sub').innerHTML=(a.status==='active'?'<span class="pill p-good">Active</span>':'<span class="pill p-draft">Draft</span>')+' &nbsp;'+esc(a.model)+' · '+esc(langShort(a.lang));
+  document.getElementById('a-toggle').textContent = a.status==='active' ? 'Set to draft' : 'Make active';
+  for(const [id,k] of [['f-name','name'],['f-lang','lang'],['f-first','first'],['f-prompt','prompt'],['f-model','model'],['f-voice','voice']]) document.getElementById(id).value=a[k];
+}
+function saveEditor(){
+  const a=ASSTS.find(x=>x.id===curAsst);
+  for(const [id,k] of [['f-name','name'],['f-lang','lang'],['f-first','first'],['f-prompt','prompt'],['f-model','model'],['f-voice','voice']]) a[k]=document.getElementById(id).value;
+  a.name=a.name.trim()||'Untitled assistant';
+  saveAssts(); renderEditor(); renderAsstList();
+  const s=document.getElementById('a-saved'); s.style.opacity=1; setTimeout(()=>s.style.opacity=0,1500);
+}
+document.getElementById('a-save').addEventListener('click',saveEditor);
+document.getElementById('a-toggle').addEventListener('click',()=>{ const a=ASSTS.find(x=>x.id===curAsst); a.status=a.status==='active'?'draft':'active'; saveEditor(); });
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden = p.dataset.pane!==t.dataset.tab);
+}));
+
+/* ===================== Calls & callbacks ===================== */
+const QUESTIONS = ['Asked about bridal makeup price','Asked if the salon is open on Sunday','Asked where the salon is','Asked how long keratin takes','Asked if walk-ins are welcome','Asked about facial types'];
+// Keep demo calls between 9 am and 9 pm, and never in the future.
+function daytime(t){ const d=new Date(t); const h=d.getHours(); if(h<9||h>=21) d.setHours(9+(h%12)); if(d>now) d.setDate(d.getDate()-1); return d; }
+function buildCalls(){
+  const out=[]; const r=rng(today0.getTime()/dayMs|0);
+  APPTS.filter(a=>a.source==='AI call' && a.start>new Date(today0.getTime()-7*dayMs)).forEach(a=>{
+    let t=new Date(a.start.getTime()-(2+Math.floor(r()*70))*3600e3); if(t>now) t=new Date(now.getTime()-(1+Math.floor(r()*140))*3600e3);
+    t=daytime(t);
+    if(t>new Date(today0.getTime()-6*dayMs)) out.push({id:'c'+a.id, t, caller:a.phone, name:a.name, outcome:'booked', secs:120+Math.floor(r()*120), summary:`Booked ${a.svc.name} for ${fmtDay(a.start)}, ${fmtTime(a.start)}`});
+  });
+  for(let i=0;i<12;i++){
+    const t=daytime(new Date(now.getTime()-Math.floor(r()*6*24+1)*3600e3));
+    const transfer=r()<.3;
+    out.push({id:'q'+i, t, caller:'+92 3'+Math.floor(r()*10)+Math.floor(r()*10)+' ••••'+(Math.floor(r()*900)+100), name:transfer?pick(r,NAMES)+' '+pick(r,SURN):'', outcome:transfer?'transferred':'answered',
+      secs:40+Math.floor(r()*100), summary: transfer?pick(r,['Wants to move her booking to another day','Asked for a bridal package quote','Wants to speak to the owner']):pick(r,QUESTIONS)});
+  }
+  // a couple of calls earlier today
+  out.push({id:'t1', t:new Date(Math.max(today0.getTime()+10*3600e3, now.getTime()-2*3600e3)), caller:'+92 321 ••••482', name:'', outcome:'answered', secs:64, summary:'Asked about facial types'});
+  return out.filter(c=>c.t<=now).sort((a,b)=>b.t-a.t);
+}
+const CALLS=buildCalls();
+const CBSTORE='luxe-dashboard-callbacks';
+let cbDone=JSON.parse(localStorage.getItem(CBSTORE)||'{}');
+const callStatus = c => c.outcome==='transferred' && cbDone[c.id] ? 'done' : c.outcome;
+
+function renderCalls(){
+  const cbs=CALLS.filter(c=>c.outcome==='transferred');
+  document.getElementById('cb-table').innerHTML = cbs.length ? `<table class="tbl"><thead><tr><th>Caller</th><th>Reason</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${
+    cbs.map(c=>`<tr><td>${esc(c.name)}<div class="muted">${c.caller}</div></td><td>${esc(c.summary)}</td><td>${fmtDay(c.t)}<div class="muted">${fmtTime(c.t)}</div></td>
+      <td>${pill(callStatus(c))}</td><td><div class="acts"><button class="mini" data-cb="${c.id}">${cbDone[c.id]?'Undo':'✓ Mark called'}</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No callbacks waiting.</div>';
+  document.getElementById('call-table').innerHTML = `<table class="tbl"><thead><tr><th>Time</th><th>Caller</th><th>Outcome</th><th>Summary</th><th class="num">Length</th></tr></thead><tbody>${
+    CALLS.map(c=>`<tr><td>${fmtTime(c.t)}<div class="muted">${fmtDay(c.t)}</div></td><td>${c.name?esc(c.name):'Unknown caller'}<div class="muted">${c.caller}</div></td>
+      <td>${pill(callStatus(c))}</td><td class="muted">${esc(c.summary)}</td><td class="num">${Math.floor(c.secs/60)}:${String(c.secs%60).padStart(2,'0')}</td></tr>`).join('')}</tbody></table>`;
+}
+document.getElementById('cb-table').addEventListener('click',e=>{ const b=e.target.closest('[data-cb]'); if(!b) return;
+  if(cbDone[b.dataset.cb]) delete cbDone[b.dataset.cb]; else cbDone[b.dataset.cb]=1;
+  localStorage.setItem(CBSTORE, JSON.stringify(cbDone)); renderCalls(); renderDashboard(); });
+
+/* ===================== Dashboard ===================== */
+function renderDashboard(){
+  const weekStart=new Date(today0.getTime()-((today0.getDay()+6)%7)*dayMs), weekEnd=new Date(weekStart.getTime()+7*dayMs);
+  const wk=APPTS.filter(a=>a.start>=weekStart && a.start<weekEnd && statusOf(a)!=='cancelled');
+  document.getElementById('k-week').textContent=wk.length;
+  document.getElementById('k-week-note').textContent=fmtDay(weekStart)+' – '+fmtDay(new Date(weekEnd.getTime()-dayMs));
+  const todayCalls=CALLS.filter(c=>sameDay(c.t,now));
+  document.getElementById('k-calls').textContent=todayCalls.length;
+  document.getElementById('k-calls-note').textContent=(n=>n+(n===1?' became a booking':' became bookings'))(todayCalls.filter(c=>c.outcome==='booked').length);
+  document.getElementById('k-cb').textContent=CALLS.filter(c=>c.outcome==='transferred' && !cbDone[c.id]).length;
+  document.getElementById('k-ai').textContent=Math.round(CALLS.filter(c=>c.outcome==='booked').length/Math.max(1,CALLS.length)*100)+'%';
+  const next=APPTS.filter(a=>a.start>=now && statusOf(a)!=='cancelled').slice(0,6);
+  document.getElementById('next-table').innerHTML=apptTable(next,false);
+  renderRevenue(); renderServices();
+}
+
+/* ===================== Bookings ===================== */
+function apptTable(list, withActions){
+  if(!list.length) return '<div class="empty">No bookings here.</div>';
+  return `<table class="tbl"><thead><tr><th>Name</th><th>Service</th><th>Date</th><th>Time</th><th>Status</th>${withActions?'<th class="num">Price</th><th>Source</th><th></th>':''}</tr></thead><tbody>${
+    list.map(a=>{ const st=statusOf(a), open=st==='confirmed'||st==='pending';
+      return `<tr><td>${esc(a.name)}${withActions?`<div class="muted">${a.phone}</div>`:''}</td><td>${esc(a.svc.name)}</td>
+      <td>${fmtDay(a.start)}</td><td>${fmtTime(a.start)}</td><td>${pill(st)}</td>
+      ${withActions?`<td class="num">${fmtRs(a.svc.price)}</td><td class="muted">${a.source}</td><td><div class="acts">${open?`<button class="mini" data-act="completed" data-id="${a.id}">✓ Done</button><button class="mini" data-act="cancelled" data-id="${a.id}">✕ Cancel</button>`:`<button class="mini" data-act="undo" data-id="${a.id}">Undo</button>`}</div></td>`:''}</tr>`; }).join('')}</tbody></table>`;
+}
+let filter='upcoming';
+function renderBookings(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  let list=APPTS.filter(a=>{ const st=statusOf(a);
+    if(filter==='upcoming') return a.start>=now && st!=='cancelled';
+    if(filter==='today') return sameDay(a.start,now);
+    if(filter==='completed') return st==='completed';
+    if(filter==='cancelled') return st==='cancelled';
+    return true; });
+  if(filter==='completed'||filter==='cancelled'||filter==='all') list=list.slice().reverse();
+  if(q) list=list.filter(a=>(a.name+' '+a.svc.name).toLowerCase().includes(q));
+  document.getElementById('appt-table').innerHTML=apptTable(list,true);
+}
+document.getElementById('appt-table').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act==='undo') delete overrides[b.dataset.id]; else overrides[b.dataset.id]=b.dataset.act;
+  localStorage.setItem(STORE, JSON.stringify(overrides)); renderBookings(); renderDashboard();
+});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  filter=c.dataset.f; document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', x===c)); renderBookings(); }));
+document.getElementById('q').addEventListener('input', renderBookings);
+document.getElementById('reset').addEventListener('click',()=>{
+  overrides={}; cbDone={}; [STORE,CBSTORE,ASTORE,FSTORE].forEach(k=>localStorage.removeItem(k));
+  ASSTS=structuredClone(DEFAULT_ASSISTANTS); FAQS=structuredClone(DEFAULT_FAQS); curAsst=ASSTS[0].id;
+  renderAll(); });
+
+/* ===================== FAQs ===================== */
+const DEFAULT_FAQS = [
+  {q:'Kya walk-in customers aa sakte hain?', a:'Ji, lekin pehle booking karna behtar hai taake aap ko intezar na karna pade.'},
+  {q:'Bridal makeup ki booking kitne din pehle karni chahiye?', a:'Kam az kam 2 hafte pehle. Bridal makeup Rs 35,000 se shuru hai, trial alag se hota hai.'},
+  {q:'Salon kahan hai?', a:'Shop 12, Main Boulevard, Gulberg III, Lahore.'},
+  {q:'Payment kaise hoti hai?', a:'Cash, card aur bank transfer, teeno qabool hain.'},
+  {q:'Kya mard customers aa sakte hain?', a:'Nahi, Luxe Salon sirf khawateen ke liye hai.'},
+];
+const FSTORE='luxe-dashboard-faqs';
+let FAQS=JSON.parse(localStorage.getItem(FSTORE)||'null') || structuredClone(DEFAULT_FAQS);
+function renderFaqs(){
+  document.getElementById('faq-list').innerHTML = FAQS.length ? FAQS.map((f,i)=>`<div class="faq"><div><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div><div><button class="mini" data-del="${i}">Delete</button></div></div>`).join('') : '<div class="empty">No FAQs yet.</div>';
+}
+document.getElementById('faq-list').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return;
+  FAQS.splice(+b.dataset.del,1); localStorage.setItem(FSTORE,JSON.stringify(FAQS)); renderFaqs(); });
+const faqForm=document.getElementById('faq-form');
+document.getElementById('faq-add').addEventListener('click',()=>{ faqForm.hidden=false; document.getElementById('faq-q').focus(); });
+document.getElementById('faq-cancel').addEventListener('click',()=>{ faqForm.hidden=true; });
+document.getElementById('faq-save').addEventListener('click',()=>{
+  const q=document.getElementById('faq-q').value.trim(), a=document.getElementById('faq-a').value.trim(); if(!q||!a) return;
+  FAQS.unshift({q,a}); localStorage.setItem(FSTORE,JSON.stringify(FAQS));
+  document.getElementById('faq-q').value=''; document.getElementById('faq-a').value=''; faqForm.hidden=true; renderFaqs(); });
+
+/* ===================== Navigation ===================== */
+let currentView='dashboard';
+const VIEWS=['dashboard','assistants','bookings','callbacks','faqs','settings'];
+function go(view){
+  if(!VIEWS.includes(view)) view='dashboard';
+  currentView=view;
+  document.querySelectorAll('main > section').forEach(s=>s.hidden = s.id!=='view-'+view);
+  document.querySelectorAll('.rbtn').forEach(b=>{ if(b.dataset.view===view) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  const app=document.getElementById('app');
+  app.classList.toggle('no-panel', !(view==='dashboard'||view==='assistants'));
+  app.classList.toggle('mobile-hide-panel', view!=='assistants');
+  if(view==='assistants') renderEditor();
+  if(view==='dashboard') renderRevenue();
+  renderAsstList();
+  history.replaceState(null,'','#'+view);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+document.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.toggle, chart=document.getElementById(k+'-chart'), table=document.getElementById(k+'-table');
+  const showTable=table.hidden; table.hidden=!showTable; chart.hidden=showTable; b.textContent=showTable?'View as chart':'View as table';
+  if(!showTable && k==='rev') renderRevenue();
+}));
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(renderRevenue,120); });
+
+function renderAll(){ renderDashboard(); renderBookings(); renderCalls(); renderFaqs(); renderAsstList(); if(currentView==='assistants') renderEditor(); }
+renderAll();
+go(location.hash.slice(1)||'dashboard');
+</script>
+</body>
+</html>
