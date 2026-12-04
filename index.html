@@ -92,6 +92,34 @@ section{padding:90px 0}
 
 footer{background:var(--plum);color:var(--pink);text-align:center;padding:36px 0;font-size:13px;letter-spacing:2px}
 footer .logo{color:var(--cream);display:block;margin-bottom:6px}
+/* Chat assistant */
+.chat-btn{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:10px;background:var(--rose);color:var(--cream);border:0;border-radius:40px;padding:14px 22px;font:600 14px 'Montserrat',sans-serif;letter-spacing:1px;box-shadow:0 12px 30px rgba(142,59,86,.4);cursor:pointer}
+.chat-btn:hover{background:#7a3049}
+.chat{padding:0;position:fixed;right:22px;bottom:90px;z-index:41;width:370px;max-width:calc(100vw - 24px);height:540px;max-height:calc(100vh - 120px);background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(90,42,58,.3);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(184,134,91,.3)}
+.chat-head{background:linear-gradient(135deg,var(--rose),#6b2b40);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
+.chat-head .av{width:40px;height:40px;border-radius:50%;background:var(--blush);color:var(--rose);display:grid;place-items:center;font:700 20px 'Cormorant Garamond',serif;flex:none}
+.chat-head b{display:block;font-size:15px}
+.chat-head small{font-size:12px;opacity:.85}
+.chat-head button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1;padding:4px}
+.chat-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--cream)}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.msg.bot{background:#fff;border:1px solid rgba(184,134,91,.25);border-bottom-left-radius:4px;align-self:flex-start;color:var(--plum)}
+.msg.me{background:var(--rose);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.msg.ok{background:#e7f4ec;border-color:#bfe1cb;color:#1f5a38}
+.msg.err{background:#fbe6e4;border-color:#f1c3be;color:#8a1f18}
+.typing{display:flex;gap:4px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;background:var(--cream)}
+.chips button{border:1px solid rgba(184,134,91,.45);background:#fff;color:var(--plum);border-radius:20px;padding:6px 12px;font:500 12px 'Montserrat',sans-serif;cursor:pointer}
+.chips button:hover{background:var(--blush)}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(184,134,91,.25);background:#fff}
+.chat-form input{flex:1;border:1px solid rgba(184,134,91,.4);border-radius:24px;padding:11px 16px;font:14px 'Montserrat',sans-serif;outline:none}
+.chat-form input:focus{border-color:var(--rose)}
+.chat-form button{background:var(--rose);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;flex:none}
+.chat-form button:disabled{opacity:.5;cursor:default}
+@media (max-width:520px){.chat{right:12px;bottom:84px;height:calc(100vh - 110px)}.chat-btn{right:14px;bottom:14px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -210,6 +238,26 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
   <div style="margin-top:8px"><a href="dashboard.html" style="color:#e6a9b3;text-decoration:none">Staff dashboard</a></div>
 </footer>
 
+<!-- Chat assistant: works where the /api backend runs (Vercel) -->
+<button class="chat-btn" id="chat-btn" aria-controls="chat" aria-expanded="false" hidden>💬 Chat with Sana</button>
+<section class="chat" id="chat" aria-label="Chat with Sana, Luxe Salon assistant" hidden>
+  <div class="chat-head">
+    <div class="av" aria-hidden="true">S</div>
+    <div><b>Sana · Luxe Salon</b><small>AI assistant · books appointments</small></div>
+    <button id="chat-close" aria-label="Close chat">×</button>
+  </div>
+  <div class="chat-log" id="chat-log" aria-live="polite"></div>
+  <div class="chips" id="chat-chips">
+    <button type="button">Facial ki booking karni hai</button>
+    <button type="button">Bridal makeup kitne ka hai?</button>
+    <button type="button">Salon kahan hai?</button>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <input id="chat-input" autocomplete="off" maxlength="1000" placeholder="Apna sawal likhein…" aria-label="Your message">
+    <button id="chat-send" aria-label="Send">➤</button>
+  </form>
+</section>
+
 <script>
 /* ============================================================
    SETTINGS: sirf yahan apni details daalein
@@ -259,6 +307,56 @@ const SETTINGS = {
     el.querySelector('a').href = 'https://wa.me/' + SETTINGS.WHATSAPP.replace(/\D/g, ''); el.hidden = false;
   }
   document.getElementById('yr').textContent = new Date().getFullYear();
+})();
+
+/* Chat assistant: talks to /api/chat, which runs on Vercel with the Gemini key. */
+(function () {
+  if (location.protocol === 'file:' || location.hostname.endsWith('github.io')) return; // no backend there
+  const btn = document.getElementById('chat-btn'), box = document.getElementById('chat'),
+        log = document.getElementById('chat-log'), form = document.getElementById('chat-form'),
+        input = document.getElementById('chat-input'), send = document.getElementById('chat-send'),
+        chips = document.getElementById('chat-chips');
+  const history = [];
+  btn.hidden = false;
+
+  function add(text, cls) {
+    const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
+    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  function open(state) {
+    box.hidden = !state; btn.setAttribute('aria-expanded', state);
+    btn.textContent = state ? '✕ Close chat' : '💬 Chat with Sana';
+    if (state) {
+      if (!log.children.length) add('Assalam-o-Alaikum! Main Sana hoon, Luxe Salon ki assistant. Aap ki kya madad kar sakti hoon? Rates, timings ya booking, kuch bhi poochhein.', 'bot');
+      input.focus();
+    }
+  }
+  btn.addEventListener('click', () => open(box.hidden));
+  document.getElementById('chat-close').addEventListener('click', () => open(false));
+  chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { input.value = b.textContent; form.requestSubmit(); } });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = input.value.trim(); if (!text || send.disabled) return;
+    input.value = ''; chips.hidden = true;
+    add(text, 'me'); history.push({ role: 'user', text });
+    send.disabled = true;
+    const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>';
+    log.appendChild(t); log.scrollTop = log.scrollHeight;
+    try {
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
+      const j = await r.json().catch(() => ({}));
+      t.remove();
+      if (!r.ok) { add(j.error || 'Maazrat, abhi chat kaam nahi kar rahi. Aap salon ko call kar sakti hain.', 'bot err'); history.pop(); }
+      else {
+        add(j.reply, 'bot'); history.push({ role: 'assistant', text: j.reply });
+        if (j.booked) add('✓ Booking ho gayi: ' + j.booked.service + ', ' + j.booked.date + ' ' + j.booked.time, 'bot ok');
+      }
+    } catch {
+      t.remove(); add('Internet ka masla lag raha hai. Dobara koshish karein.', 'bot err'); history.pop();
+    }
+    send.disabled = false; input.focus();
+  });
 })();
 </script>
 </body>
