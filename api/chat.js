@@ -8,7 +8,7 @@
 // The calendar must be shared with the service account with "Make changes to events".
 // Optional: GEMINI_MODEL, OPEN_DAYS (0=Sun … 6=Sat, default "1,2,3,4,5,6"), OPEN_HOURS (default "14-22").
 import { JWT } from 'google-auth-library';
-import { send, calendarConfigured } from './_lib.js';
+import { send, calendarConfigured, env, serviceAccount, missing } from './_lib.js';
 
 const TZ_OFFSET = '+05:00'; // Pakistan time, no daylight saving
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -19,8 +19,8 @@ const SERVICES = {
   'Manicure': [1800, 45], 'Pedicure': [2200, 60], 'Nail art': [1500, 60],
 };
 
-const openDays = () => (process.env.OPEN_DAYS || '1,2,3,4,5,6').split(',').map(Number);
-const openHours = () => { const [a, b] = (process.env.OPEN_HOURS || '14-22').split('-').map(Number); return [a, b]; };
+const openDays = () => (env('OPEN_DAYS') || '1,2,3,4,5,6').split(',').map(Number);
+const openHours = () => { const [a, b] = (env('OPEN_HOURS') || '14-22').split('-').map(Number); return [a, b]; };
 
 // Current date and time in Pakistan, as plain parts.
 function karachiNow() {
@@ -84,16 +84,16 @@ const TOOLS = [{
 
 /* ---------- Google Calendar ---------- */
 function calendarClient() {
-  const key = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  const key = serviceAccount();
   return new JWT({ email: key.client_email, key: key.private_key, scopes: ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.readonly'] });
 }
-const calId = () => encodeURIComponent(process.env.GOOGLE_CALENDAR_ID);
+const calId = () => encodeURIComponent(env('GOOGLE_CALENDAR_ID'));
 const serviceLength = s => (SERVICES[Object.keys(SERVICES).find(k => k.toLowerCase() === String(s || '').toLowerCase())] || [0, 60])[1];
 
 async function busyRanges(client, date) {
   const r = await client.request({
     url: 'https://www.googleapis.com/calendar/v3/freeBusy', method: 'POST',
-    data: { timeMin: `${date}T00:00:00${TZ_OFFSET}`, timeMax: `${date}T23:59:59${TZ_OFFSET}`, items: [{ id: process.env.GOOGLE_CALENDAR_ID }] },
+    data: { timeMin: `${date}T00:00:00${TZ_OFFSET}`, timeMax: `${date}T23:59:59${TZ_OFFSET}`, items: [{ id: env('GOOGLE_CALENDAR_ID') }] },
   });
   const cal = Object.values(r.data.calendars || {})[0] || {};
   if (cal.errors?.length) throw new Error('calendar-access');
@@ -158,7 +158,7 @@ async function runTool(name, args) {
 let cachedModel = null;
 async function pickModel(key) {
   if (cachedModel) return cachedModel;
-  if (process.env.GEMINI_MODEL) return (cachedModel = process.env.GEMINI_MODEL);
+  if (env('GEMINI_MODEL')) return (cachedModel = env('GEMINI_MODEL'));
   // Use the newest "flash" model this key can call, so the code keeps working when models change.
   try {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
@@ -190,8 +190,13 @@ async function gemini(key, model, contents) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' });
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return send(res, 503, { error: 'Chat is not set up yet (GEMINI_API_KEY missing).' });
+  const key = env('GEMINI_API_KEY');
+  if (!key) {
+    const others = Object.keys(process.env).filter(k => /gemini|google|dashboard|luxe/i.test(k) && !/^VERCEL/.test(k));
+    return send(res, 503, { error: 'Chat is not set up yet: GEMINI_API_KEY is missing in Vercel. '
+      + (others.length ? 'Variables found: ' + others.join(', ') + '. ' : 'No salon variables found. ')
+      + 'Add it, then Redeploy.' });
+  }
 
   let body = req.body;
   if (!body || typeof body === 'string') {
@@ -220,12 +225,13 @@ export default async function handler(req, res) {
       const responses = [];
       for (const p of calls) {
         let result;
-        if (!calendarConfigured()) result = { error: 'Online booking is not available right now. Please call +92 300 0000000.' };
+        if (!calendarConfigured()) result = { error: 'Online booking is not available right now (missing in Vercel: ' + missing(['GOOGLE_SERVICE_ACCOUNT_JSON', 'GOOGLE_CALENDAR_ID']).join(', ') + '). Please call +92 300 0000000.' };
         else {
           try { result = await runTool(p.functionCall.name, p.functionCall.args || {}); }
           catch (e) {
             const s = e?.response?.status;
-            result = { error: s === 403 || s === 404 || e.message === 'calendar-access'
+            result = { error: e instanceof SyntaxError ? 'GOOGLE_SERVICE_ACCOUNT_JSON in Vercel is not valid JSON. Paste the whole key file again.'
+              : s === 403 || s === 404 || e.message === 'calendar-access'
               ? 'The booking calendar is not connected correctly. Please call the salon.'
               : 'Could not reach the booking calendar. Please try again.' };
           }

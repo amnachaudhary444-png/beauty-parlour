@@ -2,7 +2,7 @@
 // Needs: GOOGLE_SERVICE_ACCOUNT_JSON (the whole key file) and GOOGLE_CALENDAR_ID.
 // The calendar must be shared with the service account's email.
 import { JWT } from 'google-auth-library';
-import { send, checkPassword, calendarConfigured } from './_lib.js';
+import { send, checkPassword, calendarConfigured, env, serviceAccount } from './_lib.js';
 
 export default async function handler(req, res) {
   if (!checkPassword(req, res)) return;
@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   let key;
   try {
-    key = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+    key = serviceAccount();
   } catch {
     return send(res, 500, { error: 'GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON. Paste the whole key file.' });
   }
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       showDeleted: 'true',
       maxResults: '500',
     });
-    const calId = encodeURIComponent(process.env.GOOGLE_CALENDAR_ID);
+    const calId = encodeURIComponent(env('GOOGLE_CALENDAR_ID'));
     const r = await client.request({ url: `https://www.googleapis.com/calendar/v3/calendars/${calId}/events?${params}` });
 
     const events = (r.data.items || [])

@@ -1,6 +1,6 @@
 // GET /api/calls → recent calls handled by the Vapi AI receptionist.
 // Needs: VAPI_API_KEY (Vapi dashboard → API Keys → Private key).
-import { send, checkPassword, vapiConfigured } from './_lib.js';
+import { send, checkPassword, vapiConfigured, env } from './_lib.js';
 
 export default async function handler(req, res) {
   if (!checkPassword(req, res)) return;
@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   try {
     const since = new Date(Date.now() - 7 * 864e5).toISOString();
     const r = await fetch(`https://api.vapi.ai/call?limit=200&createdAtGt=${encodeURIComponent(since)}`, {
-      headers: { Authorization: `Bearer ${process.env.VAPI_API_KEY}` },
+      headers: { Authorization: `Bearer ${env('VAPI_API_KEY')}` },
     });
     if (r.status === 401) return send(res, 502, { error: 'Vapi rejected the key. Use the Private key, not the Public key.' });
     if (!r.ok) return send(res, 502, { error: `Vapi returned ${r.status}.` });
