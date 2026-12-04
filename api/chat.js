@@ -8,7 +8,7 @@
 // The calendar must be shared with the service account with "Make changes to events".
 // Optional: GEMINI_MODEL, OPEN_DAYS (0=Sun … 6=Sat, default "1,2,3,4,5,6"), OPEN_HOURS (default "14-22").
 import { JWT } from 'google-auth-library';
-import { send, calendarConfigured, env, serviceAccount, missing } from './_lib.js';
+import { send, calendarConfigured, env, serviceAccount, missing, settingsReport } from './_lib.js';
 
 const TZ_OFFSET = '+05:00'; // Pakistan time, no daylight saving
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -191,12 +191,7 @@ async function gemini(key, model, contents) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' });
   const key = env('GEMINI_API_KEY');
-  if (!key) {
-    const others = Object.keys(process.env).filter(k => /gemini|google|dashboard|luxe/i.test(k) && !/^VERCEL/.test(k));
-    return send(res, 503, { error: 'Chat is not set up yet: GEMINI_API_KEY is missing in Vercel. '
-      + (others.length ? 'Variables found: ' + others.join(', ') + '. ' : 'No salon variables found. ')
-      + 'Add it, then Redeploy.' });
-  }
+  if (!key) return send(res, 503, { error: 'Chat is not set up yet: GEMINI_API_KEY is missing in Vercel. ' + settingsReport() + ' Add it, then Redeploy.' });
 
   let body = req.body;
   if (!body || typeof body === 'string') {
