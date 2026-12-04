@@ -1,4 +1,4 @@
-# Beauty Parlour Website
+# Luxe Salon Website
 
 `index.html` ek single-page website hai: services, online booking (Google Calendar), timings aur contact.
 Koi API key ya backend nahi chahiye.
