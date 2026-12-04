@@ -25,7 +25,7 @@ LANGUAGE
 
 SALON DETAILS
 - Address: [parlour ka pata]
-- Opening hours: Monday to Saturday 11:00 am to 8:00 pm, Sunday 12:00 pm to 6:00 pm. Time zone: Pakistan (Asia/Karachi).
+- Opening hours: open every day, Monday to Sunday, 11:00 am to 8:00 pm. Time zone: Pakistan (Asia/Karachi).
 - Services:
   - Hair: cuts, styling, colour, treatments, blow-dry
   - Makeup: party, engagement, bridal
