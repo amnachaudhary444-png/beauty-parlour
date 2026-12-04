@@ -25,7 +25,7 @@ LANGUAGE
 
 SALON DETAILS
 - Address: Shop 12, Main Boulevard, Gulberg III, Lahore
-- Opening days and hours: Monday to Saturday, 11:00 am to 8:00 pm (these must match the Google Calendar booking schedule). The salon is closed on all other days.
+- Opening days and hours: Monday to Saturday, 2:00 pm to 10:00 pm (these must match the Google Calendar booking schedule). The salon is closed on all other days.
 - Time zone: Pakistan (Asia/Karachi).
 - Services:
   - Hair: cuts, styling, colour, treatments, blow-dry
