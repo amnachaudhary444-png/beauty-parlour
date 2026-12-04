@@ -216,6 +216,7 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
         <button class="tab" role="tab" data-tab="voice" aria-selected="false">Model &amp; Voice</button>
         <button class="tab" role="tab" data-tab="tools" aria-selected="false">Tools</button>
         <button class="tab" role="tab" data-tab="phone" aria-selected="false">Telephony</button>
+        <button class="tab" role="tab" data-tab="test" aria-selected="false">Test chat</button>
       </div>
       <div class="card" data-pane="persona">
         <div class="row2">
@@ -236,6 +237,9 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
         <div class="tool"><div><b>Google Calendar · Check availability</b><small>Finds free slots before booking</small></div><span class="pill p-good">Connected</span></div>
         <div class="tool"><div><b>Google Calendar · Create event</b><small>Adds the booking to the salon calendar</small></div><span class="pill p-good">Connected</span></div>
         <div class="tool"><div><b>Callback request</b><small>Saves the caller's number for staff to call back</small></div><span class="pill p-good">Connected</span></div>
+      </div>
+      <div class="card" data-pane="test" hidden style="padding:0;overflow:hidden">
+        <iframe id="test-frame" title="Test the website AI assistant" style="display:block;width:100%;height:560px;border:0"></iframe>
       </div>
       <div class="card" data-pane="phone" hidden>
         <div class="tool"><div><b>Phone number</b><small>+92 300 0000000 (demo)</small></div><span class="pill p-info">Forwarded</span></div>
@@ -516,6 +520,7 @@ function saveEditor(){
 document.getElementById('a-save').addEventListener('click',saveEditor);
 document.getElementById('a-toggle').addEventListener('click',()=>{ const a=ASSTS.find(x=>x.id===curAsst); a.status=a.status==='active'?'draft':'active'; saveEditor(); });
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  if(t.dataset.tab==='test'){ const f=document.getElementById('test-frame'); if(!f.src) f.src='assistant.html?embed=1'; }
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
   document.querySelectorAll('[data-pane]').forEach(p=>p.hidden = p.dataset.pane!==t.dataset.tab);
 }));
