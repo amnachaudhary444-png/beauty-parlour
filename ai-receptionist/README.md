@@ -27,7 +27,7 @@ Koi button na mile to screenshot bhej dein.
 
 ## Step 4: Assistant banayein
 1. **Assistants → Create Assistant → Blank template** par jayein.
-2. Naam rakhein: `Beauty Parlour Receptionist`.
+2. Naam rakhein: `Luxe Salon Receptionist`.
 3. **First Message** mein [system-prompt.md](system-prompt.md) ka hissa 1 paste karein.
 4. **System Prompt** mein hissa 2 paste karein. `[ ]` wali jagah apna pata aur rates likhein.
 5. **Voice** tab mein female awaz chunein. Urdu ke liye "multilingual" awaz behtar rehti hai.

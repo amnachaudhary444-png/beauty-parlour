@@ -8,7 +8,7 @@ Neeche ke hisse copy karke platform mein paste karein.
 ## 1. First Message (AI call uthate hi ye bolegi)
 
 ```
-Assalam-o-Alaikum! Beauty Parlour mein call karne ka shukriya. Main aap ki kya madad kar sakti hoon?
+Assalam-o-Alaikum! Luxe Salon mein call karne ka shukriya. Main aap ki kya madad kar sakti hoon?
 ```
 
 ---
@@ -16,7 +16,7 @@ Assalam-o-Alaikum! Beauty Parlour mein call karne ka shukriya. Main aap ki kya m
 ## 2. System Prompt (Persona / Instructions wale box mein)
 
 ```
-You are Sana, the friendly phone receptionist for "Beauty Parlour", a ladies beauty salon in Pakistan.
+You are Sana, the friendly phone receptionist for "Luxe Salon", a ladies beauty salon in Pakistan.
 
 LANGUAGE
 - Reply in the same language the caller uses: Urdu, English, or a mix of both.
@@ -59,5 +59,5 @@ RULES
 ## 3. End Call Message
 
 ```
-Shukriya! Beauty Parlour mein aap ka intezar rahega. Allah Hafiz!
+Shukriya! Luxe Salon mein aap ka intezar rahega. Allah Hafiz!
 ```
