@@ -85,6 +85,37 @@ Customer  ─►  Vercel par dashboard  ─►  /api (Vercel)  ─►  Google Ca
 
 ---
 
+## Hissa 4B: Website ka chat assistant (Gemini)
+
+Website par 💬 **Chat with Sana** ka button hai. Ye sirf Vercel wale link par nazar aata hai.
+AI sawalon ke jawab deti hai, khali time check karti hai, aur Google Calendar mein booking banati hai.
+
+1. [aistudio.google.com/api-keys](https://aistudio.google.com/api-keys) kholein aur apni key ke saamne **copy** ka icon dabayein.
+2. Vercel → **Settings → Environment Variables** mein add karein:
+
+| Key | Value |
+|---|---|
+| `GEMINI_API_KEY` | Google AI Studio wali key |
+
+3. **Booking ki ijazat:** Google Calendar → Settings → apna calendar → **Shared with** mein `luxe-dashboard@...`
+   ki permission **"See event details"** se badal kar **"Make changes to events"** karein.
+   Is ke baghair AI time check kar legi, lekin booking nahi bana sakegi.
+4. Ikhtiyari settings (na lagayein to ye default chalte hain):
+
+| Key | Matlab | Default |
+|---|---|---|
+| `OPEN_DAYS` | khule din, 0 = Sunday … 6 = Saturday | `1,2,3,4,5,6` (Mon–Sat) |
+| `OPEN_HOURS` | khulne aur band hone ka ghanta | `11-20` (11am–8pm) |
+| `GEMINI_MODEL` | koi khaas Gemini model | sab se naya "flash" model khud chuna jata hai |
+
+`OPEN_DAYS` aur `OPEN_HOURS` ko Google Calendar ke booking schedule wale din aur time ke barabar rakhein.
+5. **Redeploy** karein.
+
+**Note:** Chat sab ke liye khuli hai, is mein password nahi. Gemini ka free tier ek had tak messages deta hai.
+Zyada use hone par Google AI Studio mein **Usage** dekhte rahein.
+
+---
+
 ## Hissa 5: Dobara deploy karein aur check karein
 
 1. Vercel mein **Deployments** kholein, sab se upar wali deployment ke **⋯** par jayein aur **Redeploy** dabayein.
@@ -105,6 +136,8 @@ Jis cheez ki key nahi lagi, us ki jagah dashboard demo data dikhata rahega.
 | Wrong password | Password ghalat hai | Vercel mein `DASHBOARD_PASSWORD` check karein |
 | DASHBOARD_PASSWORD is not set | Password wala variable nahi laga | Hissa 2 karein, phir Redeploy |
 | Calendar not found… | Calendar share nahi hua, ya ID ghalat hai | Hissa 3.4 dobara karein |
+| Chat: "GEMINI_API_KEY missing" | Gemini key nahi lagi | Hissa 4B karein, phir Redeploy |
+| Chat: "booking calendar is not connected" | Calendar ki permission kam hai | Permission "Make changes to events" karein |
 | …not valid JSON | JSON poora paste nahi hua | Poori file ka text dobara paste karein, `{` se `}` tak |
 | Vapi rejected the key | Public key lagi hai | Private Key lagayein |
 
