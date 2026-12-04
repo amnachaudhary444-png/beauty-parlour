@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sana – Luxe Salon AI Assistant</title>
+<meta name="description" content="Chat with Sana, the Luxe Salon AI assistant. Ask about rates and book an appointment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#8e3b56;--rose-dk:#7a3049;--plum:#5a2a3a;--gold:#b8865b;--blush:#fbe9ea;--pink:#f4cfd3;--cream:#fff6f4;--muted:#7a4557}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Montserrat',sans-serif;color:var(--plum);background:radial-gradient(circle at 50% 0%,var(--blush) 0%,var(--pink) 60%,#e6a9b3 100%);display:flex;flex-direction:column}
+body.embed{background:var(--cream)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:900px;width:100%;margin:0 auto}
+.logo{font-family:'Great Vibes',cursive;font-size:32px;color:var(--rose);text-decoration:none}
+header a.back{font-size:13px;font-weight:600;letter-spacing:2px;color:var(--plum);text-decoration:none}
+body.embed header{display:none}
+.wrap{flex:1;display:flex;max-width:900px;width:100%;margin:0 auto;padding:0 16px 16px;min-height:0}
+body.embed .wrap{padding:0;max-width:none}
+.chat{flex:1;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(90,42,58,.18);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(184,134,91,.3);min-height:0}
+body.embed .chat{border-radius:0;box-shadow:none;border:0}
+.head{background:linear-gradient(135deg,var(--rose),#6b2b40);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:14px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--blush);color:var(--rose);display:grid;place-items:center;font:700 24px 'Cormorant Garamond',serif;flex:none}
+.head b{display:block;font-size:17px}
+.head small{font-size:12px;opacity:.85}
+.head .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ee2a8;margin-right:6px}
+.head button{margin-left:auto;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:20px;padding:7px 14px;font:600 12px 'Montserrat',sans-serif;cursor:pointer}
+.head button:hover{background:rgba(255,255,255,.25)}
+.log{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--cream);min-height:0}
+.msg{max-width:78%;padding:12px 16px;border-radius:18px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:#fff;border:1px solid rgba(184,134,91,.25);border-bottom-left-radius:5px;align-self:flex-start}
+.me{background:var(--rose);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.ok{background:#e7f4ec;border-color:#bfe1cb;color:#1f5a38}
+.err{background:#fbe6e4;border-color:#f1c3be;color:#8a1f18}
+.typing{display:flex;gap:5px;padding:16px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 14px;background:var(--cream)}
+.chips button{border:1px solid rgba(184,134,91,.45);background:#fff;color:var(--plum);border-radius:20px;padding:8px 14px;font:500 13px 'Montserrat',sans-serif;cursor:pointer}
+.chips button:hover{background:var(--blush)}
+form{display:flex;gap:10px;padding:14px;border-top:1px solid rgba(184,134,91,.25);background:#fff}
+input{flex:1;border:1px solid rgba(184,134,91,.4);border-radius:26px;padding:13px 18px;font:15px 'Montserrat',sans-serif;outline:none;min-width:0}
+input:focus{border-color:var(--rose)}
+form button{background:var(--rose);color:#fff;border:0;border-radius:50%;width:50px;height:50px;font-size:20px;cursor:pointer;flex:none}
+form button:hover{background:var(--rose-dk)}
+form button:disabled{opacity:.5;cursor:default}
+.offline{padding:40px 28px;text-align:center;color:var(--muted)}
+.offline h2{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--rose);margin-bottom:8px}
+.offline a{color:var(--rose);font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:600px){header{padding:10px 14px}.wrap{padding:0 8px 8px}.msg{max-width:88%}.log{padding:16px}.chips{padding:0 16px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">Luxe Salon</a>
+  <a class="back" href="index.html">← BACK TO WEBSITE</a>
+</header>
+<div class="wrap">
+  <main class="chat" aria-label="Chat with Sana">
+    <div class="head">
+      <div class="av" aria-hidden="true">S</div>
+      <div><b>Sana · Luxe Salon</b><small><span class="dot"></span>AI assistant · answers questions and books appointments</small></div>
+      <button id="restart" type="button">New chat</button>
+    </div>
+    <div class="offline" id="offline" hidden>
+      <h2>Chat works on our main site</h2>
+      <p>The AI assistant needs the salon's server. Open it here:<br>
+      <a href="https://beauty-parlour-jade-one.vercel.app/assistant.html">beauty-parlour-jade-one.vercel.app/assistant.html</a></p>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="chips">
+      <button type="button">Kal facial ki booking karni hai</button>
+      <button type="button">Bridal makeup kitne ka hai?</button>
+      <button type="button">Salon kahan hai?</button>
+      <button type="button">What are your timings?</button>
+    </div>
+    <form id="form">
+      <input id="input" autocomplete="off" maxlength="1000" placeholder="Apna sawal likhein… / Type your message…" aria-label="Your message">
+      <button id="send" aria-label="Send">➤</button>
+    </form>
+  </main>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.has('embed')) document.body.classList.add('embed');
+const log = document.getElementById('log'), form = document.getElementById('form'), input = document.getElementById('input'),
+      send = document.getElementById('send'), chips = document.getElementById('chips');
+let history = [];
+const WELCOME = 'Assalam-o-Alaikum! Main Sana hoon, Luxe Salon ki AI assistant. Rates, timings, pata ya appointment booking, kuch bhi poochhein. 🌸';
+
+// The assistant runs on /api/chat (Vercel). Opened as a file or from GitHub Pages there is no server.
+if (location.protocol === 'file:' || location.hostname.endsWith('github.io')) {
+  document.getElementById('offline').hidden = false;
+  [log, chips, form].forEach(el => el.hidden = true);
+  document.getElementById('restart').hidden = true;
+}
+
+function add(text, cls) {
+  const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function reset() { history = []; log.innerHTML = ''; chips.hidden = false; add(WELCOME, 'bot'); input.focus(); }
+document.getElementById('restart').addEventListener('click', reset);
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { input.value = b.textContent; form.requestSubmit(); } });
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = input.value.trim(); if (!text || send.disabled) return;
+  input.value = ''; chips.hidden = true;
+  add(text, 'me'); history.push({ role: 'user', text });
+  send.disabled = true;
+  const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>';
+  log.appendChild(t); log.scrollTop = log.scrollHeight;
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
+    const j = await r.json().catch(() => ({}));
+    t.remove();
+    if (!r.ok) { add(j.error || 'Maazrat, abhi assistant kaam nahi kar rahi. Salon ko +92 300 0000000 par call karein.', 'bot err'); history.pop(); }
+    else {
+      add(j.reply, 'bot'); history.push({ role: 'assistant', text: j.reply });
+      if (j.booked) add('✓ Booking confirmed: ' + j.booked.service + ' · ' + j.booked.date + ' · ' + j.booked.time, 'bot ok');
+    }
+  } catch {
+    t.remove(); add('Internet ka masla lag raha hai. Dobara koshish karein.', 'bot err'); history.pop();
+  }
+  send.disabled = false; input.focus();
+});
+reset();
+</script>
+</body>
+</html>
