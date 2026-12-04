@@ -59,6 +59,16 @@ section{padding:90px 0}
 .card h3{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--rose);margin:10px 0 6px}
 .card p{font-size:14px;color:var(--muted)}
 
+/* Rates */
+#rates{padding-top:0}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.rate-col{background:#fff;border:1px solid rgba(184,134,91,.3);border-radius:14px;padding:28px}
+.rate-col h3{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--rose);margin-bottom:10px}
+.rate-col div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(184,134,91,.4);font-size:14px}
+.rate-col div:last-child{border-bottom:0}
+.rate-col div span:last-child{font-weight:600;white-space:nowrap}
+.rates-note{text-align:center;margin-top:22px;font-size:13px;color:var(--muted)}
+
 /* Booking */
 #booking{background:linear-gradient(180deg,var(--blush),var(--cream))}
 .booking-box{background:#fff;border:1px solid rgba(184,134,91,.35);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(90,42,58,.08)}
@@ -92,6 +102,7 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
     <a class="logo" href="#top">Luxe Salon</a>
     <ul>
       <li><a href="#services">SERVICES</a></li>
+      <li><a href="#rates">RATES</a></li>
       <li><a href="#hours">HOURS</a></li>
       <li><a href="#booking">BOOK NOW</a></li>
     </ul>
@@ -119,6 +130,40 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
       <div class="card"><div class="ic">🌸</div><h3>Skin</h3><p>Facials, cleansing, threading and waxing.</p></div>
       <div class="card"><div class="ic">💅</div><h3>Nails</h3><p>Manicure, pedicure and nail art.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="rates">
+  <div class="wrap">
+    <div class="title"><small>PRICE LIST</small><h2>Our Rates</h2></div>
+    <div class="rates">
+      <div class="rate-col">
+        <h3>Hair</h3>
+        <div><span>Haircut</span><span>Rs 1,500</span></div>
+        <div><span>Blow-dry</span><span>Rs 1,200</span></div>
+        <div><span>Hair colour</span><span>from Rs 4,500</span></div>
+        <div><span>Keratin treatment</span><span>from Rs 12,000</span></div>
+      </div>
+      <div class="rate-col">
+        <h3>Makeup</h3>
+        <div><span>Party makeup</span><span>Rs 6,000</span></div>
+        <div><span>Engagement makeup</span><span>Rs 15,000</span></div>
+        <div><span>Bridal makeup</span><span>from Rs 35,000</span></div>
+      </div>
+      <div class="rate-col">
+        <h3>Skin</h3>
+        <div><span>Facial</span><span>from Rs 2,500</span></div>
+        <div><span>Threading (eyebrows)</span><span>Rs 300</span></div>
+        <div><span>Full arms waxing</span><span>Rs 1,200</span></div>
+      </div>
+      <div class="rate-col">
+        <h3>Nails</h3>
+        <div><span>Manicure</span><span>Rs 1,800</span></div>
+        <div><span>Pedicure</span><span>Rs 2,200</span></div>
+        <div><span>Nail art</span><span>from Rs 1,500</span></div>
+      </div>
+    </div>
+    <p class="rates-note">Final price may vary with hair length and products. Our staff will confirm at the salon.</p>
   </div>
 </section>
 
@@ -178,9 +223,10 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
    ============================================================ */
 const SETTINGS = {
   BOOKING_URL: "https://calendar.app.google/jUTCTPNJbFuyD32g9",
-  PHONE: "",
-  WHATSAPP: "",
-  ADDRESS: ""
+  // Demo details: replace with the real ones before going live
+  PHONE: "+92 300 0000000",
+  WHATSAPP: "923000000000",
+  ADDRESS: "Shop 12, Main Boulevard, Gulberg III, Lahore"
 };
 
 (function () {
