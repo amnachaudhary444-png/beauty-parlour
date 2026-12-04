@@ -131,6 +131,11 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
         <p>Online booking will be available here shortly.</p>
         <!-- Owner: paste your Google Calendar booking link into BOOKING_URL at the bottom of this file. -->
       </div>
+      <div id="booking-button" class="notice" hidden>
+        <h3>Choose your date &amp; time</h3>
+        <p>Pick a free slot on our booking calendar. You will get a confirmation email right away.</p>
+        <p style="margin-top:26px"><a class="btn" id="booking-btn-link" target="_blank" rel="noopener">BOOK NOW</a></p>
+      </div>
     </div>
     <p class="alt" id="booking-alt" hidden>Form not loading? <a id="booking-link" target="_blank" rel="noopener">Open the booking page in a new tab →</a></p>
   </div>
@@ -171,7 +176,7 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
    Jo khali ("") chhorein ge woh website par nazar nahi aayega.
    ============================================================ */
 const SETTINGS = {
-  BOOKING_URL: "",
+  BOOKING_URL: "https://calendar.app.google/jUTCTPNJbFuyD32g9",
   PHONE: "",
   WHATSAPP: "",
   ADDRESS: ""
@@ -179,7 +184,12 @@ const SETTINGS = {
 
 (function () {
   const url = SETTINGS.BOOKING_URL.trim();
-  if (/^https:\/\/calendar\.google\.com\//.test(url)) {
+  if (/^https:\/\/calendar\.app\.google\//.test(url)) {
+    // Short booking-page link: can't be embedded, so open it in a new tab.
+    document.getElementById('booking-notice').hidden = true;
+    document.getElementById('booking-button').hidden = false;
+    document.getElementById('booking-btn-link').href = url;
+  } else if (/^https:\/\/calendar\.google\.com\//.test(url)) {
     const frame = document.getElementById('booking-frame');
     frame.src = url;
     frame.hidden = false;
