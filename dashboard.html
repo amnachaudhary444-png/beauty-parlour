@@ -591,13 +591,13 @@ document.getElementById('reset').addEventListener('click',()=>{
 
 /* ===================== FAQs ===================== */
 const DEFAULT_FAQS = [
-  {q:'Kya walk-in customers aa sakte hain?', a:'Ji, lekin pehle booking karna behtar hai taake aap ko intezar na karna pade.'},
-  {q:'Bridal makeup ki booking kitne din pehle karni chahiye?', a:'Kam az kam 2 hafte pehle. Bridal makeup Rs 35,000 se shuru hai, trial alag se hota hai.'},
-  {q:'Salon kahan hai?', a:'Shop 12, Main Boulevard, Gulberg III, Lahore.'},
-  {q:'Payment kaise hoti hai?', a:'Cash, card aur bank transfer, teeno qabool hain.'},
-  {q:'Kya mard customers aa sakte hain?', a:'Nahi, Luxe Salon sirf khawateen ke liye hai.'},
+  {q:'Do you accept walk-in customers?', a:'Yes, but booking in advance is better so you do not have to wait.'},
+  {q:'How early should I book bridal makeup?', a:'At least 2 weeks before the event. Bridal makeup starts from Rs 35,000, and the trial is charged separately.'},
+  {q:'Where is the salon?', a:'Shop 12, Main Boulevard, Gulberg III, Lahore.'},
+  {q:'How can I pay?', a:'We accept cash, card and bank transfer.'},
+  {q:'Do you serve men?', a:'No, Luxe Salon is for women only.'},
 ];
-const FSTORE='luxe-dashboard-faqs';
+const FSTORE='luxe-dashboard-faqs-v2';
 let FAQS=JSON.parse(localStorage.getItem(FSTORE)||'null') || structuredClone(DEFAULT_FAQS);
 function renderFaqs(){
   document.getElementById('faq-list').innerHTML = FAQS.length ? FAQS.map((f,i)=>`<div class="faq"><div><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div><div><button class="mini" data-del="${i}">Delete</button></div></div>`).join('') : '<div class="empty">No FAQs yet.</div>';
