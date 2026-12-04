@@ -105,7 +105,7 @@ AI sawalon ke jawab deti hai, khali time check karti hai, aur Google Calendar me
 | Key | Matlab | Default |
 |---|---|---|
 | `OPEN_DAYS` | khule din, 0 = Sunday … 6 = Saturday | `1,2,3,4,5,6` (Mon–Sat) |
-| `OPEN_HOURS` | khulne aur band hone ka ghanta | `11-20` (11am–8pm) |
+| `OPEN_HOURS` | khulne aur band hone ka ghanta | `14-22` (2pm–10pm) |
 | `GEMINI_MODEL` | koi khaas Gemini model | sab se naya "flash" model khud chuna jata hai |
 
 `OPEN_DAYS` aur `OPEN_HOURS` ko Google Calendar ke booking schedule wale din aur time ke barabar rakhein.

@@ -6,7 +6,7 @@
 //   GEMINI_API_KEY               key from Google AI Studio
 //   GOOGLE_SERVICE_ACCOUNT_JSON  + GOOGLE_CALENDAR_ID (same as the dashboard)
 // The calendar must be shared with the service account with "Make changes to events".
-// Optional: GEMINI_MODEL, OPEN_DAYS (0=Sun … 6=Sat, default "1,2,3,4,5,6"), OPEN_HOURS (default "11-20").
+// Optional: GEMINI_MODEL, OPEN_DAYS (0=Sun … 6=Sat, default "1,2,3,4,5,6"), OPEN_HOURS (default "14-22").
 import { JWT } from 'google-auth-library';
 import { send, calendarConfigured } from './_lib.js';
 
@@ -20,7 +20,7 @@ const SERVICES = {
 };
 
 const openDays = () => (process.env.OPEN_DAYS || '1,2,3,4,5,6').split(',').map(Number);
-const openHours = () => { const [a, b] = (process.env.OPEN_HOURS || '11-20').split('-').map(Number); return [a, b]; };
+const openHours = () => { const [a, b] = (process.env.OPEN_HOURS || '14-22').split('-').map(Number); return [a, b]; };
 
 // Current date and time in Pakistan, as plain parts.
 function karachiNow() {
