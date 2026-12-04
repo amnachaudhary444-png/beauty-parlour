@@ -76,6 +76,7 @@ section{padding:90px 0}
 .panel h3{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--rose);margin-bottom:16px}
 .hours div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed rgba(184,134,91,.4);font-size:15px}
 .hours div:last-child{border-bottom:0}
+.hours-note{font-size:15px;color:var(--muted)}
 .contact p{margin-bottom:10px;font-size:15px}
 .contact a{color:var(--rose);font-weight:600;text-decoration:none}
 
@@ -145,14 +146,15 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
   <div class="wrap two">
     <div class="panel hours">
       <h3>Opening Hours</h3>
-      <div><span>Every day (Monday – Sunday)</span><span>11:00 am – 8:00 pm</span></div>
+      <p class="hours-note">We are open only on the days and times shown in our booking calendar.</p>
+      <p style="margin-top:18px"><a class="btn" href="#booking">SEE OPEN DAYS</a></p>
     </div>
     <div class="panel contact">
       <h3>Visit &amp; Contact</h3>
       <p id="c-address" hidden>📍 <span></span></p>
       <p id="c-phone" hidden>📞 <a></a></p>
       <p id="c-whatsapp" hidden>💬 <a target="_blank" rel="noopener">Chat on WhatsApp</a></p>
-      <p>Book online above, or walk in during opening hours.</p>
+      <p>Please book online before your visit.</p>
     </div>
   </div>
 </section>
