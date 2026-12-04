@@ -28,3 +28,9 @@ Timings badalni hon to `index.html` mein "Opening Hours" wala hissa edit karein.
 
 **GitHub Pages:** repo ki **Settings → Pages** mein jayein. **Source: Deploy from a branch** chunein, branch `main` aur folder `/ (root)` select karke Save karein.
 Kuch minute baad website `https://<username>.github.io/beauty-parlour/` par live ho jayegi.
+
+## Dashboard aur API keys
+
+- `dashboard.html`: staff dashboard. GitHub Pages par ye demo data dikhata hai.
+- Asli bookings (Google Calendar) aur asli AI calls (Vapi) dikhane ke liye project ko Vercel par lagana hota hai,
+  aur keys Vercel ki settings mein daalni hoti hain. Poora tareeqa: [API-KEYS.md](API-KEYS.md)

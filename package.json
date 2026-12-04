@@ -1,0 +1,10 @@
+{
+  "name": "luxe-salon",
+  "private": true,
+  "type": "module",
+  "description": "Luxe Salon website, dashboard and the small API that reads Google Calendar and Vapi.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "google-auth-library": "^11.3.4"
+  }
+}

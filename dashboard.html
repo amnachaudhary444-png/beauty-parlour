@@ -132,6 +132,12 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
 .faq{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}
 .faq:last-child{border-bottom:0}
 .faq b{font-weight:600;display:block}.faq p{color:var(--ink-2);font-size:13px}
+.login{position:fixed;inset:0;background:rgba(61,37,48,.55);display:grid;place-items:center;z-index:100;padding:20px}
+.login .card{width:100%;max-width:380px}
+.login h2{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--plum);margin-bottom:4px}
+.login p{color:var(--ink-2);font-size:13px;margin-bottom:16px}
+.login .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.livebar{display:inline-flex;gap:8px;flex-wrap:wrap}
 [hidden]{display:none!important}
 
 /* Mobile */
@@ -174,7 +180,7 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
   <main>
     <!-- DASHBOARD -->
     <section id="view-dashboard">
-      <div class="top"><div><h1>Dashboard</h1><p>Luxe Salon · Open days are set in Google Calendar</p></div></div>
+      <div class="top"><div><h1>Dashboard</h1><p>Luxe Salon · Open days are set in Google Calendar</p></div><div class="livebar" id="livebar"><span class="pill p-draft">Demo data</span></div></div>
       <div class="tiles">
         <div class="card tile"><div class="label">Bookings this week</div><div class="value" id="k-week"></div><div class="note" id="k-week-note"></div></div>
         <div class="card tile"><div class="label">AI calls today</div><div class="value" id="k-calls"></div><div class="note" id="k-calls-note"></div></div>
@@ -196,7 +202,7 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
           <div class="hbars" id="svc-chart"></div><div id="svc-table" hidden></div>
         </div>
       </div>
-      <p class="foot-note">Sample numbers and bookings for this demo. Real bookings live in Google Calendar.</p>
+      <p class="foot-note" id="data-note">Sample numbers and bookings for this demo. Real bookings live in Google Calendar.</p>
     </section>
 
     <!-- ASSISTANT EDITOR -->
@@ -281,9 +287,24 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
         <div class="tool"><div><b>Open days</b><small>Set in the Google Calendar booking schedule</small></div><a class="btn ghost" href="https://calendar.google.com" target="_blank" rel="noopener">Open Google Calendar ↗</a></div>
         <div class="tool"><div><b>Website</b><small>Public booking site</small></div><a class="btn ghost" href="index.html">Open website</a></div>
       </div>
-      <p class="foot-note">This is a demo dashboard: data is sample data and changes are stored only in this browser. A real dashboard needs a login and a database.</p>
+      <h3 class="sec">Connections</h3>
+      <div class="card">
+        <div class="tool"><div><b>Google Calendar</b><small>Reads real bookings. Key: GOOGLE_SERVICE_ACCOUNT_JSON + GOOGLE_CALENDAR_ID</small></div><span id="conn-cal" class="pill p-draft">Demo</span></div>
+        <div class="tool"><div><b>Vapi AI receptionist</b><small>Reads real AI calls. Key: VAPI_API_KEY</small></div><span id="conn-vapi" class="pill p-draft">Demo</span></div>
+        <div class="tool"><div><b>Where keys go</b><small>Only in Vercel → Project → Settings → Environment Variables. Never in this code or on GitHub.</small></div><button class="btn ghost" id="logout" hidden>Log out</button></div>
+      </div>
+      <p class="foot-note" id="settings-note">Running on GitHub Pages, so the dashboard shows demo data. Open it from the Vercel address to see real data.</p>
     </section>
   </main>
+</div>
+<div class="login" id="login" hidden>
+  <form class="card" id="login-form">
+    <h2>Staff login</h2>
+    <p>Enter the dashboard password (DASHBOARD_PASSWORD in Vercel).</p>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Log in</button>
+    <div class="err" id="login-err" role="alert"></div>
+  </form>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 <script>
@@ -520,7 +541,7 @@ function buildCalls(){
   out.push({id:'t1', t:new Date(Math.max(today0.getTime()+10*3600e3, now.getTime()-2*3600e3)), caller:'+92 321 ••••482', name:'', outcome:'answered', secs:64, summary:'Asked about facial types'});
   return out.filter(c=>c.t<=now).sort((a,b)=>b.t-a.t);
 }
-const CALLS=buildCalls();
+let CALLS=buildCalls();
 const CBSTORE='luxe-dashboard-callbacks';
 let cbDone=JSON.parse(localStorage.getItem(CBSTORE)||'{}');
 const callStatus = c => c.outcome==='transferred' && cbDone[c.id] ? 'done' : c.outcome;
@@ -528,7 +549,7 @@ const callStatus = c => c.outcome==='transferred' && cbDone[c.id] ? 'done' : c.o
 function renderCalls(){
   const cbs=CALLS.filter(c=>c.outcome==='transferred');
   document.getElementById('cb-table').innerHTML = cbs.length ? `<table class="tbl"><thead><tr><th>Caller</th><th>Reason</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${
-    cbs.map(c=>`<tr><td>${esc(c.name)}<div class="muted">${c.caller}</div></td><td>${esc(c.summary)}</td><td>${fmtDay(c.t)}<div class="muted">${fmtTime(c.t)}</div></td>
+    cbs.map(c=>`<tr><td>${c.name?esc(c.name):'Unknown caller'}<div class="muted">${c.caller}</div></td><td>${esc(c.summary)}</td><td>${fmtDay(c.t)}<div class="muted">${fmtTime(c.t)}</div></td>
       <td>${pill(callStatus(c))}</td><td><div class="acts"><button class="mini" data-cb="${c.id}">${cbDone[c.id]?'Undo':'✓ Mark called'}</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No callbacks waiting.</div>';
   document.getElementById('call-table').innerHTML = `<table class="tbl"><thead><tr><th>Time</th><th>Caller</th><th>Outcome</th><th>Summary</th><th class="num">Length</th></tr></thead><tbody>${
     CALLS.map(c=>`<tr><td>${fmtTime(c.t)}<div class="muted">${fmtDay(c.t)}</div></td><td>${c.name?esc(c.name):'Unknown caller'}<div class="muted">${c.caller}</div></td>
@@ -561,7 +582,7 @@ function apptTable(list, withActions){
     list.map(a=>{ const st=statusOf(a), open=st==='confirmed'||st==='pending';
       return `<tr><td>${esc(a.name)}${withActions?`<div class="muted">${a.phone}</div>`:''}</td><td>${esc(a.svc.name)}</td>
       <td>${fmtDay(a.start)}</td><td>${fmtTime(a.start)}</td><td>${pill(st)}</td>
-      ${withActions?`<td class="num">${fmtRs(a.svc.price)}</td><td class="muted">${a.source}</td><td><div class="acts">${open?`<button class="mini" data-act="completed" data-id="${a.id}">✓ Done</button><button class="mini" data-act="cancelled" data-id="${a.id}">✕ Cancel</button>`:`<button class="mini" data-act="undo" data-id="${a.id}">Undo</button>`}</div></td>`:''}</tr>`; }).join('')}</tbody></table>`;
+      ${withActions?`<td class="num">${a.svc.price?fmtRs(a.svc.price):'—'}</td><td class="muted">${a.source}</td><td><div class="acts">${LIVE.calendar?'':open?`<button class="mini" data-act="completed" data-id="${a.id}">✓ Done</button><button class="mini" data-act="cancelled" data-id="${a.id}">✕ Cancel</button>`:`<button class="mini" data-act="undo" data-id="${a.id}">Undo</button>`}</div></td>`:''}</tr>`; }).join('')}</tbody></table>`;
 }
 let filter='upcoming';
 function renderBookings(){
@@ -637,9 +658,74 @@ document.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click'
 }));
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(renderRevenue,120); });
 
+/* ===================== Live data (Vercel API) ===================== */
+// On Vercel, /api/* reads Google Calendar and Vapi with keys kept in Vercel's settings.
+// On GitHub Pages there is no /api, so the dashboard keeps its demo data.
+const LIVE={calendar:false, vapi:false};
+const PWKEY='luxe-dashboard-pw';
+const apiGet = path => fetch(path,{headers:{'x-dashboard-password':sessionStorage.getItem(PWKEY)||''}});
+const isJson = r => (r.headers.get('content-type')||'').includes('application/json');
+
+function svcFrom(text){
+  const t=text.toLowerCase();
+  return SERVICES.find(s=>t.includes(s.name.toLowerCase())) || {name:'Appointment',cat:'Other',price:0,mins:60};
+}
+function setConn(id, state){
+  const el=document.getElementById(id);
+  const map={on:['p-good','Connected'], off:['p-warn','Key not set'], err:['p-bad','Error'], demo:['p-draft','Demo']};
+  el.className='pill '+map[state][0]; el.textContent=map[state][1];
+}
+async function connectLive(){
+  // No backend when opened as a file or from GitHub Pages: keep demo data.
+  if(location.protocol==='file:' || location.hostname.endsWith('github.io')) return;
+  let r;
+  try{ r=await apiGet('/api/status'); }catch{ return; }
+  if(!isJson(r)) return;                       // static hosting: stay in demo mode
+  const login=document.getElementById('login');
+  if(r.status===401){ login.hidden=false; document.getElementById('pw').focus(); return; }
+  if(!r.ok){ login.hidden=false; document.getElementById('login-err').textContent=(await r.json()).error||'Server error.'; return; }
+  login.hidden=true;
+  document.getElementById('logout').hidden=false;
+  const st=await r.json();
+  document.getElementById('settings-note').textContent='Running on Vercel. Connected sources show real data; the rest stays demo.';
+  setConn('conn-cal', st.calendar?'on':'off'); setConn('conn-vapi', st.vapi?'on':'off');
+  const errors=[];
+  if(st.calendar){
+    const b=await apiGet('/api/bookings'); const j=await b.json();
+    if(b.ok){
+      LIVE.calendar=true;
+      APPTS=j.events.map(e=>{ const start=new Date(e.start);
+        return {id:e.id, name:e.guestName||e.guestEmail||e.title,
+          phone:(e.description.match(/\+?\d[\d\s-]{8,}\d/)||[''])[0],
+          svc:svcFrom(e.title+' '+e.description), start,
+          status:e.cancelled?'cancelled':(start<now?'completed':'confirmed'), source:'Google Calendar'}; })
+        .sort((a,b)=>a.start-b.start);
+    } else { setConn('conn-cal','err'); errors.push('Calendar: '+j.error); }
+  }
+  if(st.vapi){
+    const c=await apiGet('/api/calls'); const j=await c.json();
+    if(c.ok){ LIVE.vapi=true; CALLS=j.calls.map(x=>({...x, t:new Date(x.t)})).filter(x=>!isNaN(x.t)).sort((a,b)=>b.t-a.t); }
+    else { setConn('conn-vapi','err'); errors.push('Vapi: '+j.error); }
+  }
+  const pills=[];
+  pills.push(LIVE.calendar?'<span class="pill p-good">Live bookings</span>':'<span class="pill p-draft">Demo bookings</span>');
+  pills.push(LIVE.vapi?'<span class="pill p-good">Live AI calls</span>':'<span class="pill p-draft">Demo AI calls</span>');
+  document.getElementById('livebar').innerHTML=pills.join('');
+  document.getElementById('data-note').textContent = errors.length ? errors.join(' · ')
+    : (LIVE.calendar&&LIVE.vapi ? 'Live data from Google Calendar and Vapi. Prices come from the service named in each booking.' : 'Partly live: sources without a key still show demo data.');
+  renderAll();
+}
+document.getElementById('login-form').addEventListener('submit',e=>{
+  e.preventDefault(); sessionStorage.setItem(PWKEY, document.getElementById('pw').value);
+  document.getElementById('login-err').textContent='Checking…';
+  apiGet('/api/status').then(r=>{ if(r.status===401){ document.getElementById('login-err').textContent='Wrong password.'; } else { document.getElementById('login-err').textContent=''; connectLive(); } });
+});
+document.getElementById('logout').addEventListener('click',()=>{ sessionStorage.removeItem(PWKEY); location.reload(); });
+
 function renderAll(){ renderDashboard(); renderBookings(); renderCalls(); renderFaqs(); renderAsstList(); if(currentView==='assistants') renderEditor(); }
 renderAll();
 go(location.hash.slice(1)||'dashboard');
+connectLive();
 </script>
 </body>
 </html>
