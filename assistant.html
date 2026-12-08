@@ -117,7 +117,7 @@ form.addEventListener('submit', async e => {
   const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>';
   log.appendChild(t); log.scrollTop = log.scrollHeight;
   try {
-    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }), signal: AbortSignal.timeout(60000) });
     const j = await r.json().catch(() => ({}));
     t.remove();
     if (!r.ok) { add(j.error || 'Sorry, the assistant is not working right now. Please call the salon on +92 300 0000000.', 'bot err'); history.pop(); }
@@ -126,7 +126,7 @@ form.addEventListener('submit', async e => {
       if (j.booked) add('✓ Booking confirmed: ' + j.booked.service + ' · ' + j.booked.date + ' · ' + j.booked.time, 'bot ok');
     }
   } catch {
-    t.remove(); add('Internet ka masla lag raha hai. Dobara koshish karein.', 'bot err'); history.pop();
+    t.remove(); add('Sorry, no answer came back. Please check your internet and try again, or call the salon.', 'bot err'); history.pop();
   }
   send.disabled = false; input.focus();
 });

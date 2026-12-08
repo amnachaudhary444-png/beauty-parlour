@@ -102,7 +102,7 @@ async function pickModel(key) {
   if (env('GEMINI_MODEL')) return (cachedModel = env('GEMINI_MODEL'));
   // Use the newest "flash" model this key can call, so the code keeps working when models change.
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(5000) });
     const j = await r.json();
     const names = (j.models || [])
       .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
@@ -118,6 +118,7 @@ async function gemini(key, model, contents) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    signal: AbortSignal.timeout(12000), // a model that hangs counts as busy
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt() }] },
       contents, tools: TOOLS,
@@ -132,10 +133,14 @@ async function gemini(key, model, contents) {
 // Ask Gemini, moving on to a backup model when one is busy, retired or over its limit.
 async function geminiAny(key, model, contents) {
   const models = [...new Set([model, ...BACKUP_MODELS])];
+  const giveUpAt = Date.now() + 40000; // stay well inside the function's time limit
   let last;
   for (const m of models) {
+    if (last && Date.now() > giveUpAt) break;
     try { return await gemini(key, m, contents); }
-    catch (e) {
+    catch (err) {
+      let e = err;
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') { e = new Error('Gemini took too long to answer.'); e.status = 504; }
       last = e;
       const retired = e.status === 404 || /not found|not supported/i.test(e.message || '');
       if (retired && m === cachedModel) cachedModel = null; // pick again next time
