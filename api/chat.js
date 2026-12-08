@@ -94,6 +94,8 @@ async function runTool(name, args) {
 
 /* ---------- Gemini ---------- */
 const FALLBACK_MODEL = 'gemini-2.5-flash';
+// Tried in turn when the chosen model is busy (503), retired (404) or out of free quota (429).
+const BACKUP_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
 let cachedModel = null;
 async function pickModel(key) {
   if (cachedModel) return cachedModel;
@@ -127,6 +129,23 @@ async function gemini(key, model, contents) {
   return j;
 }
 
+// Ask Gemini, moving on to a backup model when one is busy, retired or over its limit.
+async function geminiAny(key, model, contents) {
+  const models = [...new Set([model, ...BACKUP_MODELS])];
+  let last;
+  for (const m of models) {
+    try { return await gemini(key, m, contents); }
+    catch (e) {
+      last = e;
+      const retired = e.status === 404 || /not found|not supported/i.test(e.message || '');
+      if (retired && m === cachedModel) cachedModel = null; // pick again next time
+      if (!(retired || e.status === 429 || e.status >= 500)) throw e; // e.g. a bad key: no use trying others
+      console.error('Gemini model', m, 'failed:', e.status, e.message);
+    }
+  }
+  throw last;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' });
   const key = env('GEMINI_API_KEY');
@@ -143,23 +162,11 @@ export default async function handler(req, res) {
   if (!history.length || history[history.length - 1].role !== 'user') return send(res, 400, { error: 'Send a user message.' });
 
   try {
-    let model = await pickModel(key);
+    const model = await pickModel(key);
     const contents = [...history];
     let booked = null;
     for (let step = 0; step < 5; step++) {
-      let out;
-      try { out = await gemini(key, model, contents); }
-      catch (e) {
-        // The model was retired or is not open to this key: switch to a known one and try again.
-        if ((e.status === 404 || /not found|not supported/i.test(e.message || '')) && model !== FALLBACK_MODEL) {
-          model = cachedModel = FALLBACK_MODEL;
-          out = await gemini(key, model, contents);
-        // Google is busy: wait a moment and try once more.
-        } else if (e.status >= 500) {
-          await new Promise(ok => setTimeout(ok, 1200));
-          out = await gemini(key, model, contents);
-        } else throw e;
-      }
+      const out = await geminiAny(key, model, contents);
       const content = out.candidates?.[0]?.content;
       const parts = content?.parts || [];
       const calls = parts.filter(p => p.functionCall);
