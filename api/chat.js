@@ -93,6 +93,7 @@ async function runTool(name, args) {
 }
 
 /* ---------- Gemini ---------- */
+const FALLBACK_MODEL = 'gemini-2.5-flash';
 let cachedModel = null;
 async function pickModel(key) {
   if (cachedModel) return cachedModel;
@@ -108,7 +109,7 @@ async function pickModel(key) {
     names.sort((a, b) => (b === 'gemini-flash-latest') - (a === 'gemini-flash-latest') || parseFloat(b.split('-')[1]) - parseFloat(a.split('-')[1]));
     if (names[0]) return (cachedModel = names[0]);
   } catch { /* fall through */ }
-  return (cachedModel = 'gemini-2.5-flash');
+  return (cachedModel = FALLBACK_MODEL);
 }
 
 async function gemini(key, model, contents) {
@@ -142,11 +143,23 @@ export default async function handler(req, res) {
   if (!history.length || history[history.length - 1].role !== 'user') return send(res, 400, { error: 'Send a user message.' });
 
   try {
-    const model = await pickModel(key);
+    let model = await pickModel(key);
     const contents = [...history];
     let booked = null;
     for (let step = 0; step < 5; step++) {
-      const out = await gemini(key, model, contents);
+      let out;
+      try { out = await gemini(key, model, contents); }
+      catch (e) {
+        // The model was retired or is not open to this key: switch to a known one and try again.
+        if ((e.status === 404 || /not found|not supported/i.test(e.message || '')) && model !== FALLBACK_MODEL) {
+          model = cachedModel = FALLBACK_MODEL;
+          out = await gemini(key, model, contents);
+        // Google is busy: wait a moment and try once more.
+        } else if (e.status >= 500) {
+          await new Promise(ok => setTimeout(ok, 1200));
+          out = await gemini(key, model, contents);
+        } else throw e;
+      }
       const content = out.candidates?.[0]?.content;
       const parts = content?.parts || [];
       const calls = parts.filter(p => p.functionCall);
@@ -176,7 +189,11 @@ export default async function handler(req, res) {
     }
     send(res, 200, { reply: 'Sorry, something went wrong. Please call the salon on +92 300 0000000.', booked });
   } catch (e) {
-    const msg = /api key/i.test(e.message || '') || e.status === 403 ? 'The Gemini key was rejected. Check GEMINI_API_KEY.' : e.status === 429 ? 'Too many messages right now. Please wait a minute.' : 'The assistant is not available right now.';
+    console.error('Gemini error', e.status, e.message); // visible in Vercel → Logs
+    const reason = String(e.message || '').replace(/AIza[0-9A-Za-z_\-]+/g, '[key]').slice(0, 200);
+    const msg = /api key/i.test(e.message || '') || e.status === 403 ? 'The Gemini key was rejected. Check GEMINI_API_KEY.'
+      : e.status === 429 ? 'Too many messages right now, or the Gemini free limit is used up. Please wait a minute. (' + reason + ')'
+      : 'The assistant is not available right now. Reason: ' + (reason || 'unknown error') + (e.status ? ' (' + e.status + ')' : '');
     send(res, 502, { error: msg });
   }
 }
