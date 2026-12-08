@@ -7,30 +7,8 @@
 //   GOOGLE_SERVICE_ACCOUNT_JSON  + GOOGLE_CALENDAR_ID (same as the dashboard)
 // The calendar must be shared with the service account with "Make changes to events".
 // Optional: GEMINI_MODEL, OPEN_DAYS (0=Sun … 6=Sat, default "1,2,3,4,5,6"), OPEN_HOURS (default "14-22").
-import { JWT } from 'google-auth-library';
-import { send, calendarConfigured, env, serviceAccount, missing, settingsReport } from './_lib.js';
-
-const TZ_OFFSET = '+05:00'; // Pakistan time, no daylight saving
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SERVICES = {
-  'Haircut': [1500, 60], 'Blow-dry': [1200, 45], 'Hair colour': [4500, 120], 'Keratin treatment': [12000, 180],
-  'Party makeup': [6000, 90], 'Engagement makeup': [15000, 120], 'Bridal makeup': [35000, 180],
-  'Facial': [2500, 60], 'Threading': [300, 15], 'Waxing': [1200, 45],
-  'Manicure': [1800, 45], 'Pedicure': [2200, 60], 'Nail art': [1500, 60],
-};
-
-const openDays = () => (env('OPEN_DAYS') || '1,2,3,4,5,6').split(',').map(Number);
-const openHours = () => { const [a, b] = (env('OPEN_HOURS') || '14-22').split('-').map(Number); return [a, b]; };
-
-// Current date and time in Pakistan, as plain parts.
-function karachiNow() {
-  const d = new Date(Date.now() + 5 * 3600e3);
-  return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16), day: d.getUTCDay() };
-}
-const dayOf = date => new Date(date + 'T12:00:00Z').getUTCDay();
-const pad = n => String(n).padStart(2, '0');
-const toMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
-const fromMinutes = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+import { send, calendarConfigured, env, missing, settingsReport } from './_lib.js';
+import { TZ_OFFSET, DAY_NAMES, SERVICES, openDays, openHours, karachiNow, toMinutes, fromMinutes, calendarClient, calId, serviceLength, checkDate, freeTimes } from './_calendar.js';
 
 function systemPrompt() {
   const now = karachiNow();
@@ -82,47 +60,7 @@ const TOOLS = [{
   ],
 }];
 
-/* ---------- Google Calendar ---------- */
-function calendarClient() {
-  const key = serviceAccount();
-  return new JWT({ email: key.client_email, key: key.private_key, scopes: ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.readonly'] });
-}
-const calId = () => encodeURIComponent(env('GOOGLE_CALENDAR_ID'));
-const serviceLength = s => (SERVICES[Object.keys(SERVICES).find(k => k.toLowerCase() === String(s || '').toLowerCase())] || [0, 60])[1];
-
-async function busyRanges(client, date) {
-  const r = await client.request({
-    url: 'https://www.googleapis.com/calendar/v3/freeBusy', method: 'POST',
-    data: { timeMin: `${date}T00:00:00${TZ_OFFSET}`, timeMax: `${date}T23:59:59${TZ_OFFSET}`, items: [{ id: env('GOOGLE_CALENDAR_ID') }] },
-  });
-  const cal = Object.values(r.data.calendars || {})[0] || {};
-  if (cal.errors?.length) throw new Error('calendar-access');
-  return (cal.busy || []).map(b => [new Date(b.start).getTime(), new Date(b.end).getTime()]);
-}
-const at = (date, mins) => new Date(`${date}T${fromMinutes(mins)}:00${TZ_OFFSET}`).getTime();
-
-function checkDate(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return 'Date must be YYYY-MM-DD.';
-  const today = karachiNow().date;
-  if (date < today) return 'That date is in the past.';
-  if (date > new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)) return 'Bookings are open only 60 days ahead.';
-  if (!openDays().includes(dayOf(date))) return `The salon is closed on ${DAY_NAMES[dayOf(date)]}.`;
-  return '';
-}
-
-async function freeTimes(client, date, service) {
-  const len = serviceLength(service);
-  const [o, c] = openHours();
-  const busy = await busyRanges(client, date);
-  const earliest = Date.now() + 2 * 3600e3; // at least 2 hours' notice
-  const out = [];
-  for (let m = o * 60; m + len <= c * 60; m += 30) {
-    const s = at(date, m), e = s + len * 60e3;
-    if (s >= earliest && !busy.some(([bs, be]) => s < be && e > bs)) out.push(fromMinutes(m));
-  }
-  return out;
-}
-
+/* ---------- Booking tools ---------- */
 async function runTool(name, args) {
   const client = calendarClient();
   if (name === 'check_availability') {

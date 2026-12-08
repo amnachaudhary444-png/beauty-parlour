@@ -1,4 +1,4 @@
-// GET /api/calls → recent calls handled by the Vapi AI receptionist.
+// GET /api/calls → calls from the last 31 days handled by the Vapi AI receptionist.
 // Needs: VAPI_API_KEY (Vapi dashboard → API Keys → Private key).
 import { send, checkPassword, vapiConfigured, env } from './_lib.js';
 
@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (!vapiConfigured()) return send(res, 503, { error: 'Vapi key is not set.' });
 
   try {
-    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const since = new Date(Date.now() - 31 * 864e5).toISOString();
     const r = await fetch(`https://api.vapi.ai/call?limit=200&createdAtGt=${encodeURIComponent(since)}`, {
       headers: { Authorization: `Bearer ${env('VAPI_API_KEY')}` },
     });

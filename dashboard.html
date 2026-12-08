@@ -138,6 +138,26 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
 .login p{color:var(--ink-2);font-size:13px;margin-bottom:16px}
 .login .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
 .livebar{display:inline-flex;gap:8px;flex-wrap:wrap}
+.ranges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-8px 0 20px}
+.ranges .lbl{font-size:12px;color:var(--ink-3);margin-left:8px}
+.tile .ico{float:right;width:34px;height:34px;border-radius:10px;background:var(--rose-lt);color:var(--rose);display:grid;place-items:center}
+.tile .ico svg{width:18px;height:18px}
+.tile .label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.tiles + .tiles{margin-top:16px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart .seg-booked{fill:var(--rose)} .chart .seg-answered{fill:#d9a3b2} .chart .seg-transferred{fill:var(--gold)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.slot{border:1px solid var(--line);background:var(--good-bg);color:var(--good);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:10px 16px;font-size:14px}
+.kv dt{color:var(--ink-2)} .kv dd{word-break:break-all}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{margin-top:4px;accent-color:var(--rose);width:16px;height:16px}
+.check small{display:block;color:var(--ink-3)}
+.steps{padding-left:20px;color:var(--ink-2);font-size:13px;display:grid;gap:6px}
+.steps code{background:#fbf0f2;padding:1px 6px;border-radius:5px;font-size:12px}
+@media (max-width:900px){.kv{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 
 /* Mobile */
@@ -180,12 +200,34 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
   <main>
     <!-- DASHBOARD -->
     <section id="view-dashboard">
-      <div class="top"><div><h1>Dashboard</h1><p>Luxe Salon · Open days are set in Google Calendar</p></div><div class="livebar" id="livebar"><span class="pill p-draft">Demo data</span></div></div>
+      <div class="top"><div><h1>Welcome, Luxe Salon</h1><p>Your AI receptionist and Google Calendar at a glance</p></div><div class="livebar" id="livebar"><span class="pill p-draft">Demo data</span></div></div>
+      <div class="ranges" role="group" aria-label="Date range">
+        <button class="chip" data-range="today" aria-pressed="false">Today</button>
+        <button class="chip" data-range="yesterday" aria-pressed="false">Yesterday</button>
+        <button class="chip" data-range="week" aria-pressed="false">This week</button>
+        <button class="chip" data-range="lastweek" aria-pressed="false">Last week</button>
+        <button class="chip" data-range="month" aria-pressed="true">This month</button>
+        <button class="chip" data-range="lastmonth" aria-pressed="false">Last month</button>
+        <button class="chip" data-range="all" aria-pressed="false">All time</button>
+        <span class="lbl" id="range-lbl"></span>
+      </div>
       <div class="tiles">
-        <div class="card tile"><div class="label">Bookings this week</div><div class="value" id="k-week"></div><div class="note" id="k-week-note"></div></div>
-        <div class="card tile"><div class="label">AI calls today</div><div class="value" id="k-calls"></div><div class="note" id="k-calls-note"></div></div>
-        <div class="card tile"><div class="label">Callbacks waiting</div><div class="value" id="k-cb"></div><div class="note">Calls staff must return</div></div>
-        <div class="card tile"><div class="label">Booked by AI</div><div class="value" id="k-ai"></div><div class="note">Share of AI calls, last 7 days</div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><div class="label">Calls</div><div class="value" id="k-calls"></div><div class="note" id="k-calls-note"></div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="label">Total talk time</div><div class="value" id="k-time"></div><div class="note" id="k-time-note"></div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="label">Appointments booked</div><div class="value" id="k-booked"></div><div class="note" id="k-booked-note"></div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><div class="label">Callback tasks</div><div class="value" id="k-cb"></div><div class="note" id="k-cb-note"></div></div>
+      </div>
+      <div class="tiles">
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.7"/></svg></span><div class="label">Contacts</div><div class="value" id="k-contacts"></div><div class="note" id="k-contacts-note"></div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg></span><div class="label">Assistants</div><div class="value" id="k-assts"></div><div class="note" id="k-assts-note"></div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><div class="label">Phone numbers</div><div class="value" id="k-phones"></div><div class="note" id="k-phones-note"></div></div>
+        <div class="card tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><div class="label">Booked by AI</div><div class="value" id="k-ai"></div><div class="note" id="k-ai-note"></div></div>
+      </div>
+
+      <h3 class="sec">Call totals</h3>
+      <div class="card">
+        <div class="card-head"><div><h4>Calls over time</h4><div class="sub" id="calls-sub">What each call in the period ended with</div></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="legend"><span><i style="background:var(--rose)"></i>Booked</span><span><i style="background:#d9a3b2"></i>Answered</span><span><i style="background:var(--gold)"></i>Callback</span></div><button class="toggle" data-toggle="calls">View as table</button></div></div>
+        <div class="chart" id="calls-chart"></div><div id="calls-table" hidden></div>
       </div>
 
       <h3 class="sec">Next bookings</h3>
@@ -209,41 +251,102 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
     <section id="view-assistants" hidden>
       <div class="top">
         <div><h1 id="a-title"></h1><p id="a-sub"></p></div>
-        <div><span class="saved" id="a-saved">Saved ✓</span> <button class="btn ghost" id="a-toggle"></button> <button class="btn" id="a-save">Save</button></div>
+        <div><span class="saved" id="a-saved">Published ✓</span> <button class="btn ghost" id="a-toggle"></button> <button class="btn ghost" id="a-test">▶ Test</button> <button class="btn" id="a-save">Publish</button></div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="persona" aria-selected="true">Persona</button>
         <button class="tab" role="tab" data-tab="voice" aria-selected="false">Model &amp; Voice</button>
+        <button class="tab" role="tab" data-tab="conversation" aria-selected="false">Conversation</button>
         <button class="tab" role="tab" data-tab="tools" aria-selected="false">Tools</button>
+        <button class="tab" role="tab" data-tab="calendar" aria-selected="false">Google Calendar</button>
+        <button class="tab" role="tab" data-tab="kb" aria-selected="false">Knowledge Base</button>
         <button class="tab" role="tab" data-tab="phone" aria-selected="false">Telephony</button>
+        <button class="tab" role="tab" data-tab="data" aria-selected="false">Data Collection</button>
+        <button class="tab" role="tab" data-tab="calls" aria-selected="false">Calls</button>
         <button class="tab" role="tab" data-tab="test" aria-selected="false">Test chat</button>
       </div>
+
       <div class="card" data-pane="persona">
         <div class="row2">
           <div class="field"><label for="f-name">Name</label><input id="f-name"></div>
           <div class="field"><label for="f-lang">Language</label><select id="f-lang"><option>Roman Urdu</option><option>English</option><option>Auto (caller's language)</option></select></div>
         </div>
-        <div class="field"><label for="f-first">First message</label><div class="hint">The assistant speaks first and says this when it picks up.</div><textarea id="f-first"></textarea></div>
+        <div class="field"><label for="f-first-who">Who speaks first</label><select id="f-first-who"><option value="assistant">Assistant speaks first (says the first message)</option><option value="caller">Caller speaks first (assistant waits)</option></select></div>
+        <div class="field"><label for="f-first">First message</label><div class="hint">What the assistant says when it picks up.</div><textarea id="f-first"></textarea></div>
         <div class="field"><label for="f-prompt">Instructions (system prompt)</label><div class="hint">How the assistant behaves. Copy this into Vapi when you go live.</div><textarea id="f-prompt" class="tall"></textarea></div>
       </div>
+
       <div class="card" data-pane="voice" hidden>
         <div class="row2">
-          <div class="field"><label for="f-model">Model</label><select id="f-model"><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option></select></div>
+          <div class="field"><label for="f-model">Model</label><select id="f-model"><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option><option>gemini-flash-latest</option></select></div>
           <div class="field"><label for="f-voice">Voice</label><select id="f-voice"><option>Female · warm · multilingual</option><option>Female · calm · English</option></select></div>
         </div>
-        <p class="foot-note" style="margin-top:0">In the live setup these are chosen in Vapi. This demo only stores them in your browser.</p>
+        <p class="foot-note" style="margin-top:0">In the live setup these are chosen in Vapi. The website chat uses Gemini. This page only stores them in your browser.</p>
       </div>
+
+      <div class="card" data-pane="conversation" hidden>
+        <div class="row2">
+          <div class="field"><label for="f-maxmin">Longest call (minutes)</label><input id="f-maxmin" type="number" min="1" max="60"></div>
+          <div class="field"><label for="f-silence">Hang up after silence (seconds)</label><input id="f-silence" type="number" min="5" max="120"></div>
+        </div>
+        <div class="field"><label for="f-end">Goodbye message</label><div class="hint">Said before the assistant ends the call.</div><textarea id="f-end" style="min-height:80px"></textarea></div>
+        <div class="field"><label for="f-fallback">When it cannot help</label><div class="hint">Said before it saves a callback request for staff.</div><textarea id="f-fallback" style="min-height:80px"></textarea></div>
+      </div>
+
       <div class="card" data-pane="tools" hidden>
-        <div class="tool"><div><b>Google Calendar · Check availability</b><small>Finds free slots before booking</small></div><span class="pill p-good">Connected</span></div>
-        <div class="tool"><div><b>Google Calendar · Create event</b><small>Adds the booking to the salon calendar</small></div><span class="pill p-good">Connected</span></div>
-        <div class="tool"><div><b>Callback request</b><small>Saves the caller's number for staff to call back</small></div><span class="pill p-good">Connected</span></div>
+        <div class="tool"><div><b>Google Calendar · Check availability</b><small>Finds free slots before booking</small></div><span class="pill p-draft" data-calpill>Demo</span></div>
+        <div class="tool"><div><b>Google Calendar · Create event</b><small>Adds the booking to the salon calendar</small></div><span class="pill p-draft" data-calpill-write>Demo</span></div>
+        <div class="tool"><div><b>Callback request</b><small>Saves the caller's number for staff to call back</small></div><span class="pill p-good">On</span></div>
       </div>
-      <div class="card" data-pane="test" hidden style="padding:0;overflow:hidden">
-        <iframe id="test-frame" title="Test the website AI assistant" style="display:block;width:100%;height:560px;border:0"></iframe>
+
+      <div data-pane="calendar" hidden>
+        <div class="card">
+          <div class="card-head"><div><h4>Connection</h4><div class="sub">The calendar the assistant reads free time from and books into</div></div><span class="pill p-draft" id="gc-pill">Demo</span></div>
+          <dl class="kv" id="gc-info"></dl>
+          <p class="foot-note" id="gc-err" hidden style="color:var(--bad)"></p>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><div><h4>Check free time</h4><div class="sub">See exactly what the assistant would offer a caller</div></div></div>
+          <div class="row2">
+            <div class="field"><label for="gc-date">Date</label><input id="gc-date" type="date"></div>
+            <div class="field"><label for="gc-svc">Service</label><select id="gc-svc"></select></div>
+          </div>
+          <button class="btn" id="gc-check">Check availability</button>
+          <div id="gc-result" style="margin-top:18px"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><div><h4>How to connect</h4><div class="sub">Full steps: API-KEYS.md, parts 3 and 4B</div></div></div>
+          <ol class="steps">
+            <li>Google Cloud: turn on <b>Google Calendar API</b> and make a <b>service account</b>. Download its JSON key.</li>
+            <li>Google Calendar → Settings → your calendar → <b>Share with specific people</b>: add the service account email with <b>Make changes to events</b>.</li>
+            <li>Vercel → Settings → Environment Variables: <code>GOOGLE_SERVICE_ACCOUNT_JSON</code> (whole file) and <code>GOOGLE_CALENDAR_ID</code> (your Gmail address).</li>
+            <li>Optional: <code>OPEN_DAYS</code> (e.g. <code>1,2,3,4,5,6</code>) and <code>OPEN_HOURS</code> (e.g. <code>14-22</code>). Then <b>Redeploy</b>.</li>
+          </ol>
+        </div>
       </div>
+
+      <div class="card" data-pane="kb" hidden>
+        <div class="card-head"><div><h4>What the assistant knows</h4><div class="sub">FAQs and prices it may quote. It never invents anything else.</div></div><button class="btn ghost" data-view="faqs">Edit FAQs</button></div>
+        <div id="kb-faqs"></div>
+        <h3 class="sec">Price list</h3>
+        <div class="tbl-wrap" id="kb-prices"></div>
+      </div>
+
       <div class="card" data-pane="phone" hidden>
         <div class="tool"><div><b>Phone number</b><small>+92 300 0000000 (demo)</small></div><span class="pill p-info">Forwarded</span></div>
         <div class="tool"><div><b>When to answer</b><small>When staff do not pick up within 20 seconds</small></div></div>
+        <div class="tool"><div><b>Provider</b><small>Vapi. See ai-receptionist/README.md to buy or forward a number.</small></div></div>
+      </div>
+
+      <div class="card" data-pane="data" hidden>
+        <p class="foot-note" style="margin:0 0 6px">Details the assistant must collect before it books. They are written into the Google Calendar event.</p>
+        <div id="collect"></div>
+      </div>
+
+      <div class="tcard" data-pane="calls" hidden><div class="tbl-wrap" id="a-calls"></div></div>
+
+      <div class="card" data-pane="test" hidden style="padding:0;overflow:hidden">
+        <iframe id="test-frame" title="Test the website AI assistant" style="display:block;width:100%;height:560px;border:0"></iframe>
       </div>
     </section>
 
@@ -266,7 +369,7 @@ h3.sec{font-size:18px;font-weight:500;color:var(--ink);margin:28px 0 12px}
     <section id="view-callbacks" hidden>
       <div class="top"><div><h1>Callbacks</h1><p>Callers the AI could not fully help. Call them back, then mark them done.</p></div></div>
       <div class="tcard"><div class="tbl-wrap" id="cb-table"></div></div>
-      <h3 class="sec">All AI calls, last 7 days</h3>
+      <h3 class="sec">All AI calls, last 30 days</h3>
       <div class="tcard"><div class="tbl-wrap" id="call-table"></div></div>
     </section>
 
@@ -503,16 +606,27 @@ document.getElementById('new-asst').addEventListener('click',()=>{
   ASSTS.push(a); saveAssts(); curAsst=a.id; go('assistants'); document.getElementById('f-name').select();
 });
 
+const FIELDS=[['f-name','name'],['f-lang','lang'],['f-first-who','speaksFirst'],['f-first','first'],['f-prompt','prompt'],['f-model','model'],['f-voice','voice'],
+  ['f-maxmin','maxMin'],['f-silence','silence'],['f-end','endMsg'],['f-fallback','fallback']];
+const ASST_DEFAULTS={speaksFirst:'assistant', maxMin:10, silence:30, endMsg:'Shukriya! Luxe Salon mein aap ka intezar rahega. Allah Hafiz.',
+  fallback:'Main aap ka number note kar leti hoon, hamari team aap ko jald call karegi.', collect:['name','phone','service','when']};
+const COLLECT=[['name','Customer name','Always collected'],['phone','Phone number','Read back to the caller to check it'],['service','Service','From the price list'],
+  ['when','Date and time','Always checked against Google Calendar first'],['email','Email','Google sends a calendar invite to this address'],['notes','Notes','For example hair length or allergies']];
+document.getElementById('a-test').addEventListener('click',()=>document.querySelector('.tab[data-tab="test"]').click());
+
 function renderEditor(){
   const a=ASSTS.find(x=>x.id===curAsst) || ASSTS[0]; curAsst=a.id;
   document.getElementById('a-title').textContent=a.name;
   document.getElementById('a-sub').innerHTML=(a.status==='active'?'<span class="pill p-good">Active</span>':'<span class="pill p-draft">Draft</span>')+' &nbsp;'+esc(a.model)+' · '+esc(langShort(a.lang));
   document.getElementById('a-toggle').textContent = a.status==='active' ? 'Set to draft' : 'Make active';
-  for(const [id,k] of [['f-name','name'],['f-lang','lang'],['f-first','first'],['f-prompt','prompt'],['f-model','model'],['f-voice','voice']]) document.getElementById(id).value=a[k];
+  for(const [id,k] of FIELDS) document.getElementById(id).value = a[k] ?? ASST_DEFAULTS[k];
+  const col=a.collect||ASST_DEFAULTS.collect;
+  document.getElementById('collect').innerHTML=COLLECT.map(([k,label,hint])=>`<label class="check"><input type="checkbox" data-collect="${k}" ${col.includes(k)?'checked':''} ${k==='name'||k==='when'?'disabled':''}><span><b>${label}</b><small>${hint}</small></span></label>`).join('');
 }
 function saveEditor(){
   const a=ASSTS.find(x=>x.id===curAsst);
-  for(const [id,k] of [['f-name','name'],['f-lang','lang'],['f-first','first'],['f-prompt','prompt'],['f-model','model'],['f-voice','voice']]) a[k]=document.getElementById(id).value;
+  for(const [id,k] of FIELDS) a[k]=document.getElementById(id).value;
+  a.collect=[...document.querySelectorAll('[data-collect]')].filter(c=>c.checked).map(c=>c.dataset.collect);
   a.name=a.name.trim()||'Untitled assistant';
   saveAssts(); renderEditor(); renderAsstList();
   const s=document.getElementById('a-saved'); s.style.opacity=1; setTimeout(()=>s.style.opacity=0,1500);
@@ -521,6 +635,9 @@ document.getElementById('a-save').addEventListener('click',saveEditor);
 document.getElementById('a-toggle').addEventListener('click',()=>{ const a=ASSTS.find(x=>x.id===curAsst); a.status=a.status==='active'?'draft':'active'; saveEditor(); });
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   if(t.dataset.tab==='test'){ const f=document.getElementById('test-frame'); if(!f.src) f.src='assistant.html?embed=1'; }
+  if(t.dataset.tab==='calendar' && !gcLoaded) gcCheck();
+  if(t.dataset.tab==='kb') renderKb();
+  if(t.dataset.tab==='calls') document.getElementById('a-calls').innerHTML=callTable(CALLS);
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
   document.querySelectorAll('[data-pane]').forEach(p=>p.hidden = p.dataset.pane!==t.dataset.tab);
 }));
@@ -531,13 +648,13 @@ const QUESTIONS = ['Asked about bridal makeup price','Asked if the salon is open
 function daytime(t){ const d=new Date(t); const h=d.getHours(); if(h<9||h>=21) d.setHours(9+(h%12)); if(d>now) d.setDate(d.getDate()-1); return d; }
 function buildCalls(){
   const out=[]; const r=rng(today0.getTime()/dayMs|0);
-  APPTS.filter(a=>a.source==='AI call' && a.start>new Date(today0.getTime()-7*dayMs)).forEach(a=>{
+  APPTS.filter(a=>a.source==='AI call' && a.start>new Date(today0.getTime()-30*dayMs)).forEach(a=>{
     let t=new Date(a.start.getTime()-(2+Math.floor(r()*70))*3600e3); if(t>now) t=new Date(now.getTime()-(1+Math.floor(r()*140))*3600e3);
     t=daytime(t);
-    if(t>new Date(today0.getTime()-6*dayMs)) out.push({id:'c'+a.id, t, caller:a.phone, name:a.name, outcome:'booked', secs:120+Math.floor(r()*120), summary:`Booked ${a.svc.name} for ${fmtDay(a.start)}, ${fmtTime(a.start)}`});
+    if(t>new Date(today0.getTime()-29*dayMs)) out.push({id:'c'+a.id, t, caller:a.phone, name:a.name, outcome:'booked', secs:120+Math.floor(r()*120), summary:`Booked ${a.svc.name} for ${fmtDay(a.start)}, ${fmtTime(a.start)}`});
   });
-  for(let i=0;i<12;i++){
-    const t=daytime(new Date(now.getTime()-Math.floor(r()*6*24+1)*3600e3));
+  for(let i=0;i<45;i++){
+    const t=daytime(new Date(now.getTime()-Math.floor(r()*29*24+1)*3600e3));
     const transfer=r()<.3;
     out.push({id:'q'+i, t, caller:'+92 3'+Math.floor(r()*10)+Math.floor(r()*10)+' ••••'+(Math.floor(r()*900)+100), name:transfer?pick(r,NAMES)+' '+pick(r,SURN):'', outcome:transfer?'transferred':'answered',
       secs:40+Math.floor(r()*100), summary: transfer?pick(r,['Wants to move her booking to another day','Asked for a bridal package quote','Wants to speak to the owner']):pick(r,QUESTIONS)});
@@ -556,8 +673,12 @@ function renderCalls(){
   document.getElementById('cb-table').innerHTML = cbs.length ? `<table class="tbl"><thead><tr><th>Caller</th><th>Reason</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${
     cbs.map(c=>`<tr><td>${c.name?esc(c.name):'Unknown caller'}<div class="muted">${c.caller}</div></td><td>${esc(c.summary)}</td><td>${fmtDay(c.t)}<div class="muted">${fmtTime(c.t)}</div></td>
       <td>${pill(callStatus(c))}</td><td><div class="acts"><button class="mini" data-cb="${c.id}">${cbDone[c.id]?'Undo':'✓ Mark called'}</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No callbacks waiting.</div>';
-  document.getElementById('call-table').innerHTML = `<table class="tbl"><thead><tr><th>Time</th><th>Caller</th><th>Outcome</th><th>Summary</th><th class="num">Length</th></tr></thead><tbody>${
-    CALLS.map(c=>`<tr><td>${fmtTime(c.t)}<div class="muted">${fmtDay(c.t)}</div></td><td>${c.name?esc(c.name):'Unknown caller'}<div class="muted">${c.caller}</div></td>
+  document.getElementById('call-table').innerHTML = callTable(CALLS);
+}
+function callTable(list){
+  if(!list.length) return '<div class="empty">No calls yet.</div>';
+  return `<table class="tbl"><thead><tr><th>Time</th><th>Caller</th><th>Outcome</th><th>Summary</th><th class="num">Length</th></tr></thead><tbody>${
+    list.map(c=>`<tr><td>${fmtTime(c.t)}<div class="muted">${fmtDay(c.t)}</div></td><td>${c.name?esc(c.name):'Unknown caller'}<div class="muted">${c.caller}</div></td>
       <td>${pill(callStatus(c))}</td><td class="muted">${esc(c.summary)}</td><td class="num">${Math.floor(c.secs/60)}:${String(c.secs%60).padStart(2,'0')}</td></tr>`).join('')}</tbody></table>`;
 }
 document.getElementById('cb-table').addEventListener('click',e=>{ const b=e.target.closest('[data-cb]'); if(!b) return;
@@ -565,19 +686,160 @@ document.getElementById('cb-table').addEventListener('click',e=>{ const b=e.targ
   localStorage.setItem(CBSTORE, JSON.stringify(cbDone)); renderCalls(); renderDashboard(); });
 
 /* ===================== Dashboard ===================== */
+const RANGE_LABEL={today:'Today',yesterday:'Yesterday',week:'This week',lastweek:'Last week',month:'This month',lastmonth:'Last month',all:'All time'};
+let range='month';
+function rangeBounds(k){
+  const t=today0.getTime(), mon=t-((today0.getDay()+6)%7)*dayMs, y=today0.getFullYear(), m=today0.getMonth();
+  switch(k){
+    case 'today': return [today0, new Date(t+dayMs)];
+    case 'yesterday': return [new Date(t-dayMs), today0];
+    case 'week': return [new Date(mon), new Date(mon+7*dayMs)];
+    case 'lastweek': return [new Date(mon-7*dayMs), new Date(mon)];
+    case 'lastmonth': return [new Date(y,m-1,1), new Date(y,m,1)];
+    case 'all': { const first=CALLS.reduce((a,c)=>c.t<a?c.t:a, today0); return [new Date(first.getFullYear(),first.getMonth(),first.getDate()), new Date(t+dayMs)]; }
+    default: return [new Date(y,m,1), new Date(y,m+1,1)];
+  }
+}
+const inRange = (d,[a,b]) => d>=a && d<b;
+const fmtDur = secs => { const h=Math.floor(secs/3600), m=Math.floor(secs%3600/60); return h ? `${h}h ${m}m` : `${m}m ${secs%60}s`; };
+const setTxt = (id,v) => { document.getElementById(id).textContent=v; };
+
 function renderDashboard(){
-  const weekStart=new Date(today0.getTime()-((today0.getDay()+6)%7)*dayMs), weekEnd=new Date(weekStart.getTime()+7*dayMs);
-  const wk=APPTS.filter(a=>a.start>=weekStart && a.start<weekEnd && statusOf(a)!=='cancelled');
-  document.getElementById('k-week').textContent=wk.length;
-  document.getElementById('k-week-note').textContent=fmtDay(weekStart)+' – '+fmtDay(new Date(weekEnd.getTime()-dayMs));
-  const todayCalls=CALLS.filter(c=>sameDay(c.t,now));
-  document.getElementById('k-calls').textContent=todayCalls.length;
-  document.getElementById('k-calls-note').textContent=(n=>n+(n===1?' became a booking':' became bookings'))(todayCalls.filter(c=>c.outcome==='booked').length);
-  document.getElementById('k-cb').textContent=CALLS.filter(c=>c.outcome==='transferred' && !cbDone[c.id]).length;
-  document.getElementById('k-ai').textContent=Math.round(CALLS.filter(c=>c.outcome==='booked').length/Math.max(1,CALLS.length)*100)+'%';
+  const rb=rangeBounds(range);
+  const lastDay=new Date(Math.min(rb[1].getTime(), today0.getTime()+dayMs)-dayMs);
+  setTxt('range-lbl', sameDay(rb[0],lastDay) ? fmtDay(rb[0]) : fmtDay(rb[0])+' – '+fmtDay(lastDay));
+  const calls=CALLS.filter(c=>inRange(c.t,rb));
+  const booked=calls.filter(c=>c.outcome==='booked').length;
+  const cbs=calls.filter(c=>c.outcome==='transferred');
+  const secs=calls.reduce((a,c)=>a+(c.secs||0),0);
+  setTxt('k-calls', calls.length);
+  setTxt('k-calls-note', (n=>n+(n===1?' call today':' calls today'))(CALLS.filter(c=>sameDay(c.t,now)).length));
+  setTxt('k-time', fmtDur(secs));
+  setTxt('k-time-note', calls.length ? fmtDur(Math.round(secs/calls.length))+' average call' : 'No calls in this period');
+  setTxt('k-booked', booked);
+  setTxt('k-booked-note', 'Added to Google Calendar by the AI');
+  setTxt('k-cb', cbs.length);
+  setTxt('k-cb-note', (n=>n+' still waiting')(cbs.filter(c=>!cbDone[c.id]).length));
+  setTxt('k-contacts', new Set(calls.map(c=>c.caller)).size);
+  setTxt('k-contacts-note', 'Different callers');
+  setTxt('k-assts', ASSTS.filter(a=>a.status==='active').length);
+  setTxt('k-assts-note', 'Active, of '+ASSTS.length+' total');
+  setTxt('k-phones', 1);
+  setTxt('k-phones-note', 'Salon line, forwarded to the AI');
+  setTxt('k-ai', Math.round(booked/Math.max(1,calls.length)*100)+'%');
+  setTxt('k-ai-note', APPTS.filter(a=>inRange(a.start,rb) && statusOf(a)!=='cancelled').length+' calendar bookings in this period');
   const next=APPTS.filter(a=>a.start>=now && statusOf(a)!=='cancelled').slice(0,6);
   document.getElementById('next-table').innerHTML=apptTable(next,false);
-  renderRevenue(); renderServices();
+  renderCallsChart(); renderRevenue(); renderServices();
+}
+document.querySelectorAll('[data-range]').forEach(c=>c.addEventListener('click',()=>{
+  range=c.dataset.range; document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed', x===c)); renderDashboard(); }));
+
+// Stacked bars: one per day, or one per hour for a single day.
+function renderCallsChart(){
+  const host=document.getElementById('calls-chart'); if(!host || host.hidden) return;
+  const rb=rangeBounds(range), end=new Date(Math.min(rb[1].getTime(), today0.getTime()+dayMs));
+  const oneDay=end-rb[0]<=dayMs, keys=['booked','answered','transferred'];
+  const buckets=[];
+  if(oneDay) for(let h=9;h<21;h++) buckets.push({from:new Date(rb[0].getTime()+h*3600e3), to:new Date(rb[0].getTime()+(h+1)*3600e3), label:(h%12||12)+(h<12?'am':'pm')});
+  else for(let t=rb[0].getTime(); t<end; t+=dayMs){ const d=new Date(t); buckets.push({from:d, to:new Date(t+dayMs), label:d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'})}); }
+  buckets.forEach(b=>{ const list=CALLS.filter(c=>c.t>=b.from && c.t<b.to); keys.forEach(k=>b[k]=list.filter(c=>c.outcome===k).length); b.n=list.length; });
+  setTxt('calls-sub', (oneDay?'Calls per hour, ':'Calls per day, ')+RANGE_LABEL[range].toLowerCase());
+  const W=Math.max(300, host.clientWidth||600), H=240, padL=36, padR=8, padT=22, padB=28;
+  const max=Math.max(4, ...buckets.map(b=>b.n)), nice=Math.ceil(max/4)*4;
+  const iw=W-padL-padR, ih=H-padT-padB, band=iw/Math.max(1,buckets.length), bw=Math.max(3,Math.min(24, band*0.6));
+  const y=v=>padT+ih-(v/nice)*ih;
+  const every=Math.ceil(buckets.length/(W<520?5:10));
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="AI calls ${RANGE_LABEL[range].toLowerCase()}"><g class="axis">`;
+  for(let i=0;i<=4;i++){ const v=nice*i/4, yy=y(v); s+=`<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}"/><text x="${padL-8}" y="${yy+4}" text-anchor="end">${v}</text>`; }
+  buckets.forEach((b,i)=>{ if((buckets.length-1-i)%every===0) s+=`<text x="${padL+band*i+band/2}" y="${H-8}" text-anchor="middle">${b.label}</text>`; });
+  s+='</g>';
+  buckets.forEach((b,i)=>{
+    const x=padL+band*i+(band-bw)/2; let base=0;
+    keys.forEach(k=>{ if(!b[k]) return; const top=y(base+b[k]), bot=y(base); s+=`<rect class="seg-${k}" x="${x}" y="${top}" width="${bw}" height="${Math.max(0,bot-top-1)}"/>`; base+=b[k]; });
+    s+=`<rect class="hit" data-i="${i}" tabindex="0" aria-label="${b.label}: ${b.n} calls" x="${padL+band*i}" y="${padT}" width="${band}" height="${ih}"/>`;
+  });
+  host.innerHTML=s+'</svg>';
+  host.querySelectorAll('[data-i]').forEach(el=>{ const b=buckets[+el.dataset.i];
+    bindTip(el, `<b>${b.label}</b><br>${b.n} calls<br>${b.booked} booked · ${b.answered} answered · ${b.transferred} callback`); });
+  document.getElementById('calls-table').innerHTML=`<table class="tbl"><thead><tr><th>${oneDay?'Hour':'Day'}</th><th class="num">Calls</th><th class="num">Booked</th><th class="num">Answered</th><th class="num">Callback</th></tr></thead><tbody>${
+    buckets.slice().reverse().map(b=>`<tr><td>${b.label}</td><td class="num">${b.n}</td><td class="num">${b.booked}</td><td class="num">${b.answered}</td><td class="num">${b.transferred}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ===================== Google Calendar (assistant tab) ===================== */
+// On Vercel this asks /api/calendar, which reads the real calendar with the service account.
+// Elsewhere it works out free time from the demo bookings, with the same rules.
+let API=false, CAL_KEYS=false, gcLoaded=false, gcState=null;
+const isoDate = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+document.getElementById('gc-svc').innerHTML=SERVICES.map(v=>`<option>${esc(v.name)}</option>`).join('');
+document.getElementById('gc-date').value=isoDate(new Date(today0.getTime()+dayMs));
+document.getElementById('gc-check').addEventListener('click',gcCheck);
+
+function demoCalendar(date, service){
+  const svc=SERVICES.find(v=>v.name===service)||SERVICES[0], day=new Date(date+'T00:00');
+  const events=APPTS.filter(a=>sameDay(a.start,day) && statusOf(a)!=='cancelled').map(a=>({title:a.svc.name+' – '+a.name, start:a.start, end:new Date(a.start.getTime()+a.svc.mins*60e3)}));
+  const free=[];
+  if(day>=today0) for(let m=11*60; m+svc.mins<=21*60; m+=30){
+    const s=new Date(day.getTime()+m*60e3), e=new Date(s.getTime()+svc.mins*60e3);
+    if(s>=new Date(Date.now()+2*3600e3) && !events.some(v=>s<v.end && e>v.start)) free.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+  }
+  return {demo:true, connected:false, calendarId:'salon@gmail.com (demo)', serviceAccount:'luxe-dashboard@luxe-salon.iam.gserviceaccount.com (demo)', accessRole:'writer', canBook:true,
+    timeZone:'Asia/Karachi', openDays:['Every day (demo)'], openHours:'11:00–21:00', date, day:day.toLocaleDateString('en-GB',{weekday:'long'}), slotMinutes:svc.mins,
+    events, freeTimes:free, note: day<today0 ? 'That date is in the past.' : ''};
+}
+
+async function gcCheck(){
+  const date=document.getElementById('gc-date').value, service=document.getElementById('gc-svc').value;
+  const out=document.getElementById('gc-result');
+  if(!date){ out.innerHTML='<div class="empty">Pick a date.</div>'; return; }
+  gcLoaded=true;
+  if(!API){ gcState=demoCalendar(date, service); }
+  else {
+    out.innerHTML='<p class="foot-note" style="margin:0">Checking Google Calendar…</p>';
+    try{ const r=await apiGet('/api/calendar?'+new URLSearchParams({date,service})); gcState=await r.json(); if(!r.ok) gcState={error:gcState.error||'Server error.'}; }
+    catch{ gcState={error:'Could not reach the server.'}; }
+  }
+  renderGc(); setToolPills();
+}
+
+function renderGc(){
+  const g=gcState||{}, pillEl=document.getElementById('gc-pill');
+  const st = g.demo ? ['p-draft','Demo'] : g.error ? (g.connected===false ? ['p-warn','Key not set'] : ['p-bad','Error']) : g.canBook ? ['p-good','Connected · can book'] : ['p-warn','Read only'];
+  pillEl.className='pill '+st[0]; pillEl.textContent=st[1];
+  const role={owner:'Owner',writer:'Make changes to events',reader:'See all event details (cannot book)',freeBusyReader:'See only free/busy (cannot book)'};
+  const rows=[['Calendar ID',g.calendarId||'—'],['Service account',g.serviceAccount||'—'],['Permission',g.accessRole?(role[g.accessRole]||g.accessRole):'—'],
+    ['Time zone',g.timeZone||'Asia/Karachi'],['Open days',(g.openDays||[]).join(', ')||'—'],['Open hours',g.openHours||'—']];
+  document.getElementById('gc-info').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  const err=document.getElementById('gc-err');
+  const warn = g.error || (!g.demo && g.accessRole && !g.canBook ? 'The assistant can see the calendar but cannot add bookings. In Google Calendar, change the service account\'s permission to "Make changes to events".' : '');
+  err.hidden=!warn; err.textContent=warn||'';
+  if(g.demo) { err.hidden=false; err.style.color='var(--ink-2)'; err.textContent='Demo: open this dashboard from your Vercel link to see your real Google Calendar.'; } else err.style.color='var(--bad)';
+  const out=document.getElementById('gc-result');
+  if(g.error && !g.freeTimes){ out.innerHTML=`<div class="empty">${esc(g.error)}</div>`; return; }
+  const fmtT=v=>{ const d=new Date(v); return isNaN(d)?'All day':fmtTime(d); };
+  const ev=g.events||[];
+  out.innerHTML=`<h4 style="font-size:14px">${esc(g.day||'')} ${esc(g.date||'')} · ${g.slotMinutes||60} min slots</h4>
+    ${g.note?`<p class="foot-note" style="margin:6px 0 0">${esc(g.note)}</p>`:''}
+    <div class="slots">${(g.freeTimes||[]).length ? g.freeTimes.map(t=>`<span class="slot">${t}</span>`).join('') : (g.note?'':'<span class="muted">No free time on this day.</span>')}</div>
+    <h3 class="sec" style="margin-top:20px">Already in the calendar</h3>
+    ${ev.length ? `<table class="tbl"><tbody>${ev.map(e=>`<tr><td style="width:200px;white-space:nowrap">${fmtT(e.start)} – ${fmtT(e.end)}</td><td>${esc(e.title)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">Nothing booked.</div>'}`;
+}
+
+function setToolPills(){
+  const read=document.querySelector('[data-calpill]'), write=document.querySelector('[data-calpill-write]');
+  const set=(el,c,t)=>{ el.className='pill '+c; el.textContent=t; };
+  if(!API){ set(read,'p-draft','Demo'); set(write,'p-draft','Demo'); return; }
+  if(!CAL_KEYS){ set(read,'p-warn','Key not set'); set(write,'p-warn','Key not set'); return; }
+  if(gcState && gcState.error){ set(read,'p-bad','Error'); set(write,'p-bad','Error'); return; }
+  set(read,'p-good','Connected');
+  if(gcState && !gcState.demo) gcState.canBook ? set(write,'p-good','Connected') : set(write,'p-warn','Read only');
+  else set(write,'p-good','Connected');
+}
+
+function renderKb(){
+  document.getElementById('kb-faqs').innerHTML = FAQS.length ? FAQS.map(f=>`<div class="faq"><div><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div></div>`).join('') : '<div class="empty">No FAQs yet.</div>';
+  document.getElementById('kb-prices').innerHTML=`<table class="tbl"><thead><tr><th>Service</th><th>Type</th><th class="num">Time</th><th class="num">Price</th></tr></thead><tbody>${
+    SERVICES.map(v=>`<tr><td>${esc(v.name)}</td><td class="muted">${v.cat}</td><td class="num">${v.mins} min</td><td class="num">${fmtRs(v.price)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /* ===================== Bookings ===================== */
@@ -650,7 +912,7 @@ function go(view){
   app.classList.toggle('no-panel', !(view==='dashboard'||view==='assistants'));
   app.classList.toggle('mobile-hide-panel', view!=='assistants');
   if(view==='assistants') renderEditor();
-  if(view==='dashboard') renderRevenue();
+  if(view==='dashboard'){ renderRevenue(); renderCallsChart(); }
   renderAsstList();
   history.replaceState(null,'','#'+view);
   window.scrollTo(0,0);
@@ -660,8 +922,9 @@ document.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click'
   const k=b.dataset.toggle, chart=document.getElementById(k+'-chart'), table=document.getElementById(k+'-table');
   const showTable=table.hidden; table.hidden=!showTable; chart.hidden=showTable; b.textContent=showTable?'View as chart':'View as table';
   if(!showTable && k==='rev') renderRevenue();
+  if(!showTable && k==='calls') renderCallsChart();
 }));
-let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(renderRevenue,120); });
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ renderRevenue(); renderCallsChart(); },120); });
 
 /* ===================== Live data (Vercel API) ===================== */
 // On Vercel, /api/* reads Google Calendar and Vapi with keys kept in Vercel's settings.
@@ -692,6 +955,7 @@ async function connectLive(){
   login.hidden=true;
   document.getElementById('logout').hidden=false;
   const st=await r.json();
+  API=true; CAL_KEYS=st.calendar; gcLoaded=false;
   document.getElementById('settings-note').textContent='Running on Vercel. Connected sources show real data; the rest stays demo.';
   setConn('conn-cal', st.calendar?'on':'off'); setConn('conn-vapi', st.vapi?'on':'off');
   const errors=[];
@@ -718,7 +982,8 @@ async function connectLive(){
   document.getElementById('livebar').innerHTML=pills.join('');
   document.getElementById('data-note').textContent = errors.length ? errors.join(' · ')
     : (LIVE.calendar&&LIVE.vapi ? 'Live data from Google Calendar and Vapi. Prices come from the service named in each booking.' : 'Partly live: sources without a key still show demo data.');
-  renderAll();
+  renderAll(); setToolPills();
+  if(currentView==='assistants' && !document.querySelector('[data-pane="calendar"]').hidden) gcCheck();
 }
 document.getElementById('login-form').addEventListener('submit',e=>{
   e.preventDefault(); sessionStorage.setItem(PWKEY, document.getElementById('pw').value);
