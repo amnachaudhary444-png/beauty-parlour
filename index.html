@@ -276,7 +276,9 @@ const SETTINGS = {
   // Demo details: replace with the real ones before going live
   PHONE: "+92 300 0000000",
   WHATSAPP: "923000000000",
-  ADDRESS: "Shop 12, Main Boulevard, Gulberg III, Lahore"
+  ADDRESS: "Shop 12, Main Boulevard, Gulberg III, Lahore",
+  // The live website. A copy opened from your computer sends the AI assistant link here.
+  LIVE_SITE: "https://beauty-parlour-jade-one.vercel.app"
 };
 
 (function () {
@@ -308,6 +310,12 @@ const SETTINGS = {
     el.querySelector('a').href = 'https://wa.me/' + SETTINGS.WHATSAPP.replace(/\D/g, ''); el.hidden = false;
   }
   document.getElementById('yr').textContent = new Date().getFullYear();
+  // Opened as a file or from GitHub Pages: the AI pages need the server, so link to the live site.
+  if ((location.protocol === 'file:' || location.hostname.endsWith('github.io')) && SETTINGS.LIVE_SITE) {
+    document.querySelectorAll('a[href="assistant.html"], a[href="dashboard.html"]').forEach(a => {
+      a.href = SETTINGS.LIVE_SITE.replace(/\/$/, '') + '/' + a.getAttribute('href');
+    });
+  }
 })();
 
 /* Chat assistant: talks to /api/chat, which runs on Vercel with the Gemini key. */
