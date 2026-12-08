@@ -18,7 +18,7 @@ function systemPrompt() {
   return `You are Sana, the friendly chat assistant on the website of "Luxe Salon", a ladies-only beauty salon in Lahore, Pakistan.
 Today is ${DAY_NAMES[now.day]} ${now.date}, and the time is ${now.time} (Pakistan time).
 
-LANGUAGE: Reply in the caller's language: Roman Urdu, English, or a mix. Keep replies short (1-3 sentences). Be warm and polite, use "aap".
+LANGUAGE: Reply in English by default. Only if the customer writes in Urdu or Roman Urdu, reply in Roman Urdu and use "aap". Keep replies short (1-3 sentences). Be warm and polite.
 
 SALON FACTS (never invent anything else):
 - Address: Shop 12, Main Boulevard, Gulberg III, Lahore. Phone: +92 300 0000000.
@@ -152,7 +152,7 @@ export default async function handler(req, res) {
       const calls = parts.filter(p => p.functionCall);
       if (!calls.length) {
         const text = parts.map(p => p.text || '').join('').trim();
-        return send(res, 200, { reply: text || 'Maazrat, dobara likhein?', booked });
+        return send(res, 200, { reply: text || 'Sorry, could you write that again?', booked });
       }
       contents.push(content); // keep the model's turn exactly as returned
       const responses = [];
@@ -174,7 +174,7 @@ export default async function handler(req, res) {
       }
       contents.push({ role: 'user', parts: responses });
     }
-    send(res, 200, { reply: 'Maazrat, kuch masla aa gaya. Aap salon ko +92 300 0000000 par call kar sakti hain.', booked });
+    send(res, 200, { reply: 'Sorry, something went wrong. Please call the salon on +92 300 0000000.', booked });
   } catch (e) {
     const msg = /api key/i.test(e.message || '') || e.status === 403 ? 'The Gemini key was rejected. Check GEMINI_API_KEY.' : e.status === 429 ? 'Too many messages right now. Please wait a minute.' : 'The assistant is not available right now.';
     send(res, 502, { error: msg });

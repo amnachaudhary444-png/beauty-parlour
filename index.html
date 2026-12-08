@@ -250,11 +250,11 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
   <div class="chat-log" id="chat-log" aria-live="polite"></div>
   <div class="chips" id="chat-chips">
     <button type="button">Facial ki booking karni hai</button>
-    <button type="button">Bridal makeup kitne ka hai?</button>
-    <button type="button">Salon kahan hai?</button>
+    <button type="button">How much is bridal makeup?</button>
+    <button type="button">Where is the salon?</button>
   </div>
   <form class="chat-form" id="chat-form">
-    <input id="chat-input" autocomplete="off" maxlength="1000" placeholder="Apna sawal likhein…" aria-label="Your message">
+    <input id="chat-input" autocomplete="off" maxlength="1000" placeholder="Type your message…" aria-label="Your message">
     <button id="chat-send" aria-label="Send">➤</button>
   </form>
 </section>
@@ -328,7 +328,7 @@ const SETTINGS = {
     box.hidden = !state; btn.setAttribute('aria-expanded', state);
     btn.textContent = state ? '✕ Close chat' : '💬 Chat with Sana';
     if (state) {
-      if (!log.children.length) add('Assalam-o-Alaikum! Main Sana hoon, Luxe Salon ki assistant. Aap ki kya madad kar sakti hoon? Rates, timings ya booking, kuch bhi poochhein.', 'bot');
+      if (!log.children.length) add('Hello! I am Sana, the Luxe Salon assistant. How can I help you? Ask me about prices, timings or booking.', 'bot');
       input.focus();
     }
   }
@@ -348,7 +348,7 @@ const SETTINGS = {
       const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
       const j = await r.json().catch(() => ({}));
       t.remove();
-      if (!r.ok) { add(j.error || 'Maazrat, abhi chat kaam nahi kar rahi. Aap salon ko call kar sakti hain.', 'bot err'); history.pop(); }
+      if (!r.ok) { add(j.error || 'Sorry, the chat is not working right now. Please call the salon.', 'bot err'); history.pop(); }
       else {
         add(j.reply, 'bot'); history.push({ role: 'assistant', text: j.reply });
         if (j.booked) add('✓ Booking ho gayi: ' + j.booked.service + ', ' + j.booked.date + ' ' + j.booked.time, 'bot ok');
