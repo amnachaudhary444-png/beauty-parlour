@@ -74,13 +74,13 @@ form button:disabled{opacity:.5;cursor:default}
     </div>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="chips" id="chips">
-      <button type="button">Kal facial ki booking karni hai</button>
-      <button type="button">Bridal makeup kitne ka hai?</button>
-      <button type="button">Salon kahan hai?</button>
+      <button type="button">Book a facial for tomorrow</button>
+      <button type="button">How much is bridal makeup?</button>
+      <button type="button">Where is the salon?</button>
       <button type="button">What are your timings?</button>
     </div>
     <form id="form">
-      <input id="input" autocomplete="off" maxlength="1000" placeholder="Apna sawal likhein… / Type your message…" aria-label="Your message">
+      <input id="input" autocomplete="off" maxlength="1000" placeholder="Type your message…" aria-label="Your message">
       <button id="send" aria-label="Send">➤</button>
     </form>
   </main>
@@ -91,7 +91,7 @@ if (params.has('embed')) document.body.classList.add('embed');
 const log = document.getElementById('log'), form = document.getElementById('form'), input = document.getElementById('input'),
       send = document.getElementById('send'), chips = document.getElementById('chips');
 let history = [];
-const WELCOME = 'Assalam-o-Alaikum! Main Sana hoon, Luxe Salon ki AI assistant. Rates, timings, pata ya appointment booking, kuch bhi poochhein. 🌸';
+const WELCOME = 'Hello! I am Sana, the AI assistant at Luxe Salon. Ask me about prices, timings, our address, or book an appointment. 🌸';
 
 // The assistant runs on /api/chat (Vercel). Opened as a file or from GitHub Pages there is no server.
 if (location.protocol === 'file:' || location.hostname.endsWith('github.io')) {
@@ -120,7 +120,7 @@ form.addEventListener('submit', async e => {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
     const j = await r.json().catch(() => ({}));
     t.remove();
-    if (!r.ok) { add(j.error || 'Maazrat, abhi assistant kaam nahi kar rahi. Salon ko +92 300 0000000 par call karein.', 'bot err'); history.pop(); }
+    if (!r.ok) { add(j.error || 'Sorry, the assistant is not working right now. Please call the salon on +92 300 0000000.', 'bot err'); history.pop(); }
     else {
       add(j.reply, 'bot'); history.push({ role: 'assistant', text: j.reply });
       if (j.booked) add('✓ Booking confirmed: ' + j.booked.service + ' · ' + j.booked.date + ' · ' + j.booked.time, 'bot ok');

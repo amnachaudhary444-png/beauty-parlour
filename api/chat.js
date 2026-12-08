@@ -7,30 +7,8 @@
 //   GOOGLE_SERVICE_ACCOUNT_JSON  + GOOGLE_CALENDAR_ID (same as the dashboard)
 // The calendar must be shared with the service account with "Make changes to events".
 // Optional: GEMINI_MODEL, OPEN_DAYS (0=Sun … 6=Sat, default "1,2,3,4,5,6"), OPEN_HOURS (default "14-22").
-import { JWT } from 'google-auth-library';
-import { send, calendarConfigured, env, serviceAccount, missing, settingsReport } from './_lib.js';
-
-const TZ_OFFSET = '+05:00'; // Pakistan time, no daylight saving
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SERVICES = {
-  'Haircut': [1500, 60], 'Blow-dry': [1200, 45], 'Hair colour': [4500, 120], 'Keratin treatment': [12000, 180],
-  'Party makeup': [6000, 90], 'Engagement makeup': [15000, 120], 'Bridal makeup': [35000, 180],
-  'Facial': [2500, 60], 'Threading': [300, 15], 'Waxing': [1200, 45],
-  'Manicure': [1800, 45], 'Pedicure': [2200, 60], 'Nail art': [1500, 60],
-};
-
-const openDays = () => (env('OPEN_DAYS') || '1,2,3,4,5,6').split(',').map(Number);
-const openHours = () => { const [a, b] = (env('OPEN_HOURS') || '14-22').split('-').map(Number); return [a, b]; };
-
-// Current date and time in Pakistan, as plain parts.
-function karachiNow() {
-  const d = new Date(Date.now() + 5 * 3600e3);
-  return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16), day: d.getUTCDay() };
-}
-const dayOf = date => new Date(date + 'T12:00:00Z').getUTCDay();
-const pad = n => String(n).padStart(2, '0');
-const toMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
-const fromMinutes = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+import { send, calendarConfigured, env, missing, settingsReport } from './_lib.js';
+import { TZ_OFFSET, DAY_NAMES, SERVICES, openDays, openHours, karachiNow, toMinutes, fromMinutes, calendarClient, calId, serviceLength, checkDate, freeTimes } from './_calendar.js';
 
 function systemPrompt() {
   const now = karachiNow();
@@ -40,7 +18,7 @@ function systemPrompt() {
   return `You are Sana, the friendly chat assistant on the website of "Luxe Salon", a ladies-only beauty salon in Lahore, Pakistan.
 Today is ${DAY_NAMES[now.day]} ${now.date}, and the time is ${now.time} (Pakistan time).
 
-LANGUAGE: Reply in the caller's language: Roman Urdu, English, or a mix. Keep replies short (1-3 sentences). Be warm and polite, use "aap".
+LANGUAGE: Reply in English by default. Only if the customer writes in Urdu or Roman Urdu, reply in Roman Urdu and use "aap". Keep replies short (1-3 sentences). Be warm and polite.
 
 SALON FACTS (never invent anything else):
 - Address: Shop 12, Main Boulevard, Gulberg III, Lahore. Phone: +92 300 0000000.
@@ -82,47 +60,7 @@ const TOOLS = [{
   ],
 }];
 
-/* ---------- Google Calendar ---------- */
-function calendarClient() {
-  const key = serviceAccount();
-  return new JWT({ email: key.client_email, key: key.private_key, scopes: ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.readonly'] });
-}
-const calId = () => encodeURIComponent(env('GOOGLE_CALENDAR_ID'));
-const serviceLength = s => (SERVICES[Object.keys(SERVICES).find(k => k.toLowerCase() === String(s || '').toLowerCase())] || [0, 60])[1];
-
-async function busyRanges(client, date) {
-  const r = await client.request({
-    url: 'https://www.googleapis.com/calendar/v3/freeBusy', method: 'POST',
-    data: { timeMin: `${date}T00:00:00${TZ_OFFSET}`, timeMax: `${date}T23:59:59${TZ_OFFSET}`, items: [{ id: env('GOOGLE_CALENDAR_ID') }] },
-  });
-  const cal = Object.values(r.data.calendars || {})[0] || {};
-  if (cal.errors?.length) throw new Error('calendar-access');
-  return (cal.busy || []).map(b => [new Date(b.start).getTime(), new Date(b.end).getTime()]);
-}
-const at = (date, mins) => new Date(`${date}T${fromMinutes(mins)}:00${TZ_OFFSET}`).getTime();
-
-function checkDate(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return 'Date must be YYYY-MM-DD.';
-  const today = karachiNow().date;
-  if (date < today) return 'That date is in the past.';
-  if (date > new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)) return 'Bookings are open only 60 days ahead.';
-  if (!openDays().includes(dayOf(date))) return `The salon is closed on ${DAY_NAMES[dayOf(date)]}.`;
-  return '';
-}
-
-async function freeTimes(client, date, service) {
-  const len = serviceLength(service);
-  const [o, c] = openHours();
-  const busy = await busyRanges(client, date);
-  const earliest = Date.now() + 2 * 3600e3; // at least 2 hours' notice
-  const out = [];
-  for (let m = o * 60; m + len <= c * 60; m += 30) {
-    const s = at(date, m), e = s + len * 60e3;
-    if (s >= earliest && !busy.some(([bs, be]) => s < be && e > bs)) out.push(fromMinutes(m));
-  }
-  return out;
-}
-
+/* ---------- Booking tools ---------- */
 async function runTool(name, args) {
   const client = calendarClient();
   if (name === 'check_availability') {
@@ -155,6 +93,7 @@ async function runTool(name, args) {
 }
 
 /* ---------- Gemini ---------- */
+const FALLBACK_MODEL = 'gemini-2.5-flash';
 let cachedModel = null;
 async function pickModel(key) {
   if (cachedModel) return cachedModel;
@@ -170,7 +109,7 @@ async function pickModel(key) {
     names.sort((a, b) => (b === 'gemini-flash-latest') - (a === 'gemini-flash-latest') || parseFloat(b.split('-')[1]) - parseFloat(a.split('-')[1]));
     if (names[0]) return (cachedModel = names[0]);
   } catch { /* fall through */ }
-  return (cachedModel = 'gemini-2.5-flash');
+  return (cachedModel = FALLBACK_MODEL);
 }
 
 async function gemini(key, model, contents) {
@@ -204,17 +143,29 @@ export default async function handler(req, res) {
   if (!history.length || history[history.length - 1].role !== 'user') return send(res, 400, { error: 'Send a user message.' });
 
   try {
-    const model = await pickModel(key);
+    let model = await pickModel(key);
     const contents = [...history];
     let booked = null;
     for (let step = 0; step < 5; step++) {
-      const out = await gemini(key, model, contents);
+      let out;
+      try { out = await gemini(key, model, contents); }
+      catch (e) {
+        // The model was retired or is not open to this key: switch to a known one and try again.
+        if ((e.status === 404 || /not found|not supported/i.test(e.message || '')) && model !== FALLBACK_MODEL) {
+          model = cachedModel = FALLBACK_MODEL;
+          out = await gemini(key, model, contents);
+        // Google is busy: wait a moment and try once more.
+        } else if (e.status >= 500) {
+          await new Promise(ok => setTimeout(ok, 1200));
+          out = await gemini(key, model, contents);
+        } else throw e;
+      }
       const content = out.candidates?.[0]?.content;
       const parts = content?.parts || [];
       const calls = parts.filter(p => p.functionCall);
       if (!calls.length) {
         const text = parts.map(p => p.text || '').join('').trim();
-        return send(res, 200, { reply: text || 'Maazrat, dobara likhein?', booked });
+        return send(res, 200, { reply: text || 'Sorry, could you write that again?', booked });
       }
       contents.push(content); // keep the model's turn exactly as returned
       const responses = [];
@@ -236,9 +187,13 @@ export default async function handler(req, res) {
       }
       contents.push({ role: 'user', parts: responses });
     }
-    send(res, 200, { reply: 'Maazrat, kuch masla aa gaya. Aap salon ko +92 300 0000000 par call kar sakti hain.', booked });
+    send(res, 200, { reply: 'Sorry, something went wrong. Please call the salon on +92 300 0000000.', booked });
   } catch (e) {
-    const msg = /api key/i.test(e.message || '') || e.status === 403 ? 'The Gemini key was rejected. Check GEMINI_API_KEY.' : e.status === 429 ? 'Too many messages right now. Please wait a minute.' : 'The assistant is not available right now.';
+    console.error('Gemini error', e.status, e.message); // visible in Vercel → Logs
+    const reason = String(e.message || '').replace(/AIza[0-9A-Za-z_\-]+/g, '[key]').slice(0, 200);
+    const msg = /api key/i.test(e.message || '') || e.status === 403 ? 'The Gemini key was rejected. Check GEMINI_API_KEY.'
+      : e.status === 429 ? 'Too many messages right now, or the Gemini free limit is used up. Please wait a minute. (' + reason + ')'
+      : 'The assistant is not available right now. Reason: ' + (reason || 'unknown error') + (e.status ? ' (' + e.status + ')' : '');
     send(res, 502, { error: msg });
   }
 }

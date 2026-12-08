@@ -116,6 +116,17 @@ Zyada use hone par Google AI Studio mein **Usage** dekhte rahein.
 
 ---
 
+## Hissa 4C: Assistant ko Google Calendar se check karein
+
+Dashboard → **Assistants** → koi assistant kholein → **Google Calendar** tab.
+- Upar **Connection** mein Calendar ID, service account email aur permission nazar aati hai.
+  **Connected · can book** likha ho to AI booking bana sakti hai. **Read only** ho to permission "Make changes to events" karein.
+- **Check free time** mein date aur service chunein, phir **Check availability** dabayein.
+  Wahi khali time aate hain jo AI caller ko batayegi, aur us din ki pehle se bani bookings bhi.
+- Ye tab bhi `DASHBOARD_PASSWORD` se mehfooz hai (`/api/calendar`).
+
+---
+
 ## Hissa 5: Dobara deploy karein aur check karein
 
 1. Vercel mein **Deployments** kholein, sab se upar wali deployment ke **⋯** par jayein aur **Redeploy** dabayein.
