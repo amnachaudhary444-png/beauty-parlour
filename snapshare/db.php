@@ -115,7 +115,7 @@ function unsplash($id, $size)
 
 // photo id => backup photo id
 $GLOBALS['UNSPLASH_BACKUP'] = [
-    '1554118811-1e0d58224f24' => '1495474472287-4d71bcdd2085', // cafe -> coffee cup
+    '1501339847302-ac426a4a7cbb' => '1442512595331-e89e73853f31', // cafe -> latte cup
     '1541625602330-2277a4c46182' => '1464822759023-fed622ff2c3b', // mountain biker -> mountains
     '1568901346375-23c9450c58cd' => '1513104890138-7c749659a591', // burger -> pizza
     '1514888286974-6c03e2ca1dba' => '1573865526739-10659fec78a5', // cat -> cat
@@ -166,12 +166,19 @@ function seed_demo($conn)
     $done = $stmt->get_result()->num_rows > 0;
     $stmt->close();
     if ($done) {
+        // Sites set up before the café photo was changed: swap in the new one
+        $old = '%photo-1554118811-1e0d58224f24%';
+        $new = unsplash('1501339847302-ac426a4a7cbb', UNSPLASH_POST);
+        $stmt = $conn->prepare('UPDATE posts SET photo = ? WHERE photo LIKE ?');
+        $stmt->bind_param('ss', $new, $old);
+        $stmt->execute();
+        $stmt->close();
         return;
     }
 
     // [name, username, avatar photo id, post photo id, caption, hours ago]
     $demo = [
-        ['Sara Ahmed',  'sara.sips',      '1494790108377-be9c29b29330', '1554118811-1e0d58224f24',
+        ['Sara Ahmed',  'sara.sips',      '1494790108377-be9c29b29330', '1501339847302-ac426a4a7cbb',
          "Slow mornings, warm latte and a good book ☕📖 #cafevibes", 2],
         ['Ali Raza',    'ali.rides',      '1507003211169-0a1dd7228f2b', '1541625602330-2277a4c46182',
          "Climbed 1,200 m today. Legs are gone, view was worth it 🚵‍♂️🏔️", 5],
