@@ -28,7 +28,7 @@ if (!$post) {
     <title><?= $post ? e($post['username']) . "'s post" : 'Post not found' ?> • SnapShare</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="single-post">
     <?php render_nav(); ?>
 
     <main class="container feed">

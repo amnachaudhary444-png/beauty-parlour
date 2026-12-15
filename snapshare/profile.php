@@ -106,7 +106,7 @@ $stmt->close();
             <div class="photo-grid">
                 <?php foreach ($posts as $p): ?>
                     <a href="post.php?id=<?= (int)$p['id'] ?>" class="grid-item">
-                        <img src="uploads/<?= e($p['photo']) ?>" alt="Post" loading="lazy">
+                        <img src="<?= e(photo_src($p['photo'])) ?>"<?= photo_backup_attr($p['photo']) ?> alt="Post" loading="lazy">
                         <span class="grid-overlay">
                             <span>♥ <?= (int)$p['like_count'] ?></span>
                             <span>💬 <?= (int)$p['comment_count'] ?></span>

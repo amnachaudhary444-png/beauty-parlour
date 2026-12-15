@@ -23,3 +23,26 @@
 
 The `uploads/` folder must be writable by the web server. Photos up to 5 MB (JPG, PNG, GIF, WEBP).
 For bigger photos, raise `upload_max_filesize` and `post_max_size` in `php.ini`.
+
+## Demo posts (real Unsplash photos)
+On the first visit, `db.php` adds 6 demo accounts and 6 demo posts. The photos and profile pictures
+load straight from `images.unsplash.com`, cropped to 4:5 in high quality:
+
+| Account | Photo |
+|---|---|
+| sara.sips | Café and coffee |
+| ali.rides | Mountain biking |
+| foodie.hina | Burger (backup: pizza) |
+| meow.diaries | Cat |
+| zain.travels | Beach at sunset |
+| city.lights | City lights at night |
+
+Each demo photo has a backup Unsplash photo that shows automatically if the first one fails to load.
+
+**To change a demo photo:** open a photo on unsplash.com, right-click it and choose *Copy image address*
+(it starts with `https://images.unsplash.com/photo-`). Copy the part after `photo-` and before `?`, then
+paste it into the `$demo` list in `seed_demo()` in `db.php`. Demo posts are only added once, so to
+re-create them, drop the `snapshare` database (or delete the demo users) and open the site again.
+
+Users who have not chosen a profile photo get Instagram's grey default picture. They can add one
+when signing up, or by clicking their picture on the profile page.
