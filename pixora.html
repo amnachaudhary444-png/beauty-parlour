@@ -309,7 +309,22 @@ body.dark .media::before{background-image:linear-gradient(100deg,transparent 30%
 .sv-head small{opacity:.7;margin-left:6px}
 .sv-head .sp{flex:1}
 .sv-head button{color:#fff;width:40px;height:40px;display:grid;place-items:center}
-.sv-text{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.92);color:#111;font-family:'Poppins';font-weight:600;padding:9px 16px;border-radius:12px;font-size:15px;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sv-text{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.92);color:#111;font-family:'Poppins';font-weight:600;padding:9px 16px;border-radius:12px;font-size:15px;width:max-content;max-width:86%;text-align:center;word-wrap:break-word;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sv-card>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+.sv-card.is-video>video{display:block}
+.sv-card.is-video>#svImg{visibility:hidden}
+.sv-mine{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-between;color:#fff;z-index:3;font-size:13.5px}
+.sv-card.mine .sv-mine{display:flex}
+.sv-card.mine .sv-foot{display:none}
+.sv-mine button{color:#fff;background:rgba(255,255,255,.18);padding:9px 14px;border-radius:12px;font-weight:600;font-size:13px;backdrop-filter:blur(8px)}
+[data-sv=user],[data-user]{cursor:pointer}
+.story.add.has .ring{background:var(--ring);padding:3px}
+.story.add.has .ring img{border:3px solid var(--card)}
+.p-av.none{background:var(--border)}
+.p-bar{display:flex;align-items:center;gap:6px;margin:-12px 0 12px -12px;font-family:'Poppins';font-weight:600;font-size:17px}
+.p-bar .ico{width:24px;height:24px}
+.hl.new div{display:grid;place-items:center;font-size:28px;font-weight:300;color:var(--muted)}
+.p-btns button.following{background:var(--bg2);color:var(--text);border:1px solid var(--border)}
 .sv-tap{position:absolute;top:70px;bottom:80px;width:40%;z-index:2}
 .sv-tap.l{left:0}.sv-tap.r{right:0;width:60%}
 .sv-foot{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:3}
@@ -525,14 +540,19 @@ body.dark .toast{background:rgba(250,250,255,.95);color:#111}
   <div class="sv-card" id="svCard">
     <div class="sv-bars" id="svBars"></div>
     <div class="sv-head">
-      <img id="svAv" alt=""><div><b id="svUser"></b><small id="svTime"></small></div><div class="sp"></div>
+      <img id="svAv" alt="" data-sv="user"><div><b id="svUser" data-sv="user"></b><small id="svTime"></small></div><div class="sp"></div>
       <button data-sv="pause" aria-label="Pause" id="svPause"><svg class="ico" style="width:20px"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       <button data-sv="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
     </div>
     <img id="svImg" alt="Story">
+    <video id="svVid" playsinline></video>
     <div class="sv-text" id="svText"></div>
     <div class="sv-tap l" data-sv="prev"></div>
     <div class="sv-tap r" data-sv="next"></div>
+    <div class="sv-mine" id="svMine">
+      <span>👁 Seen by <b id="svSeen">0</b></span>
+      <div style="display:flex;gap:8px"><button type="button" data-sv="add">＋ Add</button><button type="button" data-sv="delete">🗑 Delete</button></div>
+    </div>
     <form class="sv-foot" id="svForm">
       <input id="svReply" placeholder="Send message…" autocomplete="off">
       <button type="button" data-sv="like" id="svLike" aria-label="Like story"><svg class="ico"><use href="#i-heart"/></svg></button>
@@ -564,12 +584,18 @@ const story = k => `${PH[k]}?w=800&h=1422&q=85&auto=format&fit=crop&crop=faces`;
 
 const ME = 'pixora.ayesha';
 const USERS = {
-  'pixora.ayesha': { name:'Ayesha Khan', av:avatar('girl'), verified:true },
-  'ali.vibes':     { name:'Ali Raza', av:avatar('boy'), verified:false },
-  'fatima.clicks': { name:'Fatima Noor', av:avatar('beach'), verified:true },
-  'zara.eats':     { name:'Zara Malik', av:avatar('food'), verified:false },
-  'whiskers.daily':{ name:'Mochi the Cat', av:avatar('cat'), verified:true },
-  'hamza.wanders': { name:'Hamza Iqbal', av:avatar('mountain'), verified:false }
+  'pixora.ayesha': { name:'Ayesha Khan', av:avatar('girl'), verified:true, role:'Digital creator', followers:'1.2k', following:340,
+    bio:'📸 Capturing little moments, big feelings\n☕ Chai lover · 🌍 Lahore → everywhere\n✨ Living life one pixel at a time' },
+  'ali.vibes':     { name:'Ali Raza', av:avatar('boy'), verified:false, role:'Content creator', followers:'8.4k', following:512,
+    bio:'🎬 Making everyday moments cinematic\n🚗 Weekend drives · 🎞️ Classic films\n📍 Islamabad' },
+  'fatima.clicks': { name:'Fatima Noor', av:avatar('beach'), verified:true, role:'Photographer', followers:'24.8k', following:610,
+    bio:'📸 Travel photographer\n🌊 Chasing oceans & sunsets\n✉️ DM for collabs' },
+  'zara.eats':     { name:'Zara Malik', av:avatar('food'), verified:false, role:'Food blogger', followers:'15.2k', following:289,
+    bio:'🥗 Healthy recipes made easy\n🍩 Treat-yourself Fridays\n📍 Karachi · new recipe every week' },
+  'whiskers.daily':{ name:'Mochi the Cat', av:avatar('cat'), verified:true, role:'Pet influencer', followers:'102k', following:12,
+    bio:'😼 Professional napper\n🐟 Treats accepted as payment\n🏆 CEO of naps · managed by my humans' },
+  'hamza.wanders': { name:'Hamza Iqbal', av:avatar('mountain'), verified:false, role:'Traveller', followers:'31.5k', following:402,
+    bio:'⛰️ The mountains are calling\n🎒 Backpacker · Hunza → the world\n🌄 Sunrise chaser' }
 };
 const STORIES = [
   { user:'ali.vibes', img:'boy', text:'Golden hour mood 🌅', t:'2h' },
@@ -679,7 +705,7 @@ if (!state || !Array.isArray(state.posts)) {
   state = { posts: seedPosts(), dark: window.matchMedia?.('(prefers-color-scheme: dark)').matches || false,
             seen: [], following: ['ali.vibes','fatima.clicks'], activitySeen:false };
 }
-state.seen ||= []; state.following ||= [];
+state.seen ||= []; state.following ||= []; state.myStories ||= [];
 state.reels ||= []; syncReels();
 
 function save() {
@@ -737,39 +763,72 @@ $('#themeBtn').addEventListener('click', () => {
 });
 
 /* ================= STORIES ================= */
+// Your own stories show in the ring for 24 hours (like Instagram); all of them stay in your profile's "My stories" highlight.
+const STORY_TTL = 24 * H;
+const activeMyStories = () => state.myStories.filter(x => Date.now() - x.created < STORY_TTL);
+const myItem = x => ({ id:x.id, kind:x.kind, src:x.kind === 'img' ? x.src : null, blur:x.poster || x.src, text:x.text, t:ago(x.created), mine:true });
+const demoGroup = s => ({ user:s.user, items:[{ kind:'img', src:story(s.img), blur:thumb(s.img), text:s.text, t:s.t }] });
+function storyGroups() {
+  const g = [];
+  const mine = activeMyStories();
+  if (mine.length) g.push({ user:ME, items:mine.map(myItem) });
+  return g.concat(STORIES.map(demoGroup));
+}
 function renderStories() {
-  const me = user(ME);
-  let html = `<div class="story add" data-action="upload"><div class="ring"><img src="${me.av}" alt=""><span class="plus">+</span></div><span>Your story</span></div>`;
-  STORIES.forEach((s, i) => {
-    html += `<div class="story ${state.seen.includes(s.user) ? 'seen':''}" data-story="${i}">
+  const me = user(ME), has = activeMyStories().length > 0;
+  let html = `<div class="story add ${has ? 'has' : ''}" data-my-story><div class="ring"><img src="${me.av}" alt=""><span class="plus" data-action="add-story" title="Add to story">+</span></div><span>Your story</span></div>`;
+  STORIES.forEach(s => {
+    html += `<div class="story ${state.seen.includes(s.user) ? 'seen':''}" data-story="${esc(s.user)}">
       <div class="ring"><img src="${user(s.user).av}" alt="" loading="lazy"></div><span>${esc(s.user)}</span></div>`;
   });
   $('#stories').innerHTML = html;
 }
 
-const SV_DUR = 5000;
-let svIdx = 0, svStart = 0, svElapsed = 0, svRaf = 0, svPaused = false;
-function openStory(i) {
-  svIdx = i; $('#sv').classList.add('open'); document.body.style.overflow = 'hidden';
-  $('#svBars').innerHTML = STORIES.map(() => '<div class="sv-bar"><i></i></div>').join('');
+const SV_DUR = 5000, SV_MAX_VIDEO = 60;
+let svGroups = [], svG = 0, svI = 0, svStart = 0, svElapsed = 0, svRaf = 0, svPaused = false;
+const svItem = () => svGroups[svG]?.items[svI];
+function openStories(groups, gi = 0, ii = 0) {
+  if (!groups.length || !groups[gi]) return;
+  svGroups = groups; svG = gi; svI = ii;
+  $('#sv').classList.add('open'); document.body.style.overflow = 'hidden';
+  if (current === 'reels') pauseAllReels();
   showStory();
 }
 function showStory() {
-  const s = STORIES[svIdx], u = user(s.user);
-  const img = $('#svImg'); img.src = story(s.img);
-  $('#svBlur').style.backgroundImage = `url("${thumb(s.img)}")`;
-  $('#svAv').src = u.av; $('#svUser').textContent = s.user; $('#svTime').textContent = s.t;
-  $('#svText').textContent = s.text; $('#svReply').value = '';
-  $('#svLike').classList.remove('liked');
-  [...$('#svBars').children].forEach((b, j) => b.firstElementChild.style.width = j < svIdx ? '100%' : '0%');
-  if (!state.seen.includes(s.user)) { state.seen.push(s.user); save(); }
+  const g = svGroups[svG], it = svItem(), u = user(g.user);
+  const card = $('#svCard'), img = $('#svImg'), vid = $('#svVid');
+  vid.pause();
+  $('#svBars').innerHTML = g.items.map((_, j) => `<div class="sv-bar"><i style="width:${j < svI ? 100 : 0}%"></i></div>`).join('');
+  $('#svAv').src = u.av; $('#svUser').textContent = g.user; $('#svTime').textContent = it.t;
+  $('#svText').textContent = it.text || ''; $('#svText').style.display = it.text ? '' : 'none';
+  $('#svBlur').style.backgroundImage = it.blur ? `url("${it.blur}")` : '';
+  $('#svReply').value = ''; $('#svLike').classList.remove('liked');
+  card.classList.toggle('mine', !!it.mine);
+  if (it.mine) $('#svSeen').textContent = (3 + (it.id.charCodeAt(it.id.length - 1) % 40));
+  card.classList.toggle('is-video', it.kind === 'video');
+  if (it.kind === 'video') {
+    img.removeAttribute('src');
+    const play = url => {
+      vid.src = url; vid.currentTime = 0; vid.muted = false;
+      vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+    };
+    if (videoURLs[it.id]) play(videoURLs[it.id]);
+    else idb.get(it.id).then(blob => { if (!blob) throw 0; videoURLs[it.id] = URL.createObjectURL(blob); if (svItem() === it) play(videoURLs[it.id]); })
+      .catch(() => { toast('This story video is no longer on this device'); svNext(); });
+  } else { vid.removeAttribute('src'); img.src = it.src; }
+  if (!it.mine && !state.seen.includes(g.user)) { state.seen.push(g.user); save(); }
   svElapsed = 0; svPaused = false; svStart = performance.now();
   cancelAnimationFrame(svRaf); svRaf = requestAnimationFrame(svTick);
 }
 function svTick(now) {
   if (!svPaused) {
-    const p = Math.min(1, (svElapsed + now - svStart) / SV_DUR);
-    const bar = $('#svBars').children[svIdx]?.firstElementChild; if (bar) bar.style.width = (p*100)+'%';
+    const it = svItem(); if (!it) return;
+    let p;
+    if (it.kind === 'video') {
+      const v = $('#svVid'), d = Math.min(v.duration || 0, SV_MAX_VIDEO);
+      p = v.ended ? 1 : d ? Math.min(1, v.currentTime / d) : 0;
+    } else p = Math.min(1, (svElapsed + now - svStart) / SV_DUR);
+    const bar = $('#svBars').children[svI]?.firstElementChild; if (bar) bar.style.width = (p*100)+'%';
     if (p >= 1) return svNext();
   }
   svRaf = requestAnimationFrame(svTick);
@@ -778,18 +837,45 @@ function svPause(v) {
   if (v === svPaused) return;
   if (v) svElapsed += performance.now() - svStart; else svStart = performance.now();
   svPaused = v;
+  if (svItem()?.kind === 'video') { const vid = $('#svVid'); v ? vid.pause() : vid.play().catch(() => {}); }
 }
-function svNext() { if (svIdx < STORIES.length - 1) { svIdx++; showStory(); } else closeStory(); }
-function svPrev() { if (svIdx > 0) { svIdx--; } showStory(); }
+function svNext() {
+  const g = svGroups[svG];
+  if (svI < g.items.length - 1) svI++;
+  else if (svG < svGroups.length - 1) { svG++; svI = 0; }
+  else return closeStory();
+  showStory();
+}
+function svPrev() {
+  if (svI > 0) svI--;
+  else if (svG > 0) { svG--; svI = svGroups[svG].items.length - 1; }
+  showStory();
+}
 function closeStory() {
-  cancelAnimationFrame(svRaf); $('#sv').classList.remove('open'); document.body.style.overflow = '';
-  renderStories();
+  cancelAnimationFrame(svRaf); $('#svVid').pause(); $('#svVid').removeAttribute('src');
+  $('#sv').classList.remove('open'); document.body.style.overflow = '';
+  renderStories(); if (current === 'profile') renderProfile();
+  if (current === 'reels') playVisibleReel();
+}
+function deleteMyStory() {
+  const it = svItem(); if (!it?.mine) return;
+  state.myStories = state.myStories.filter(x => x.id !== it.id); save();
+  if (it.kind === 'video') { idb.del(it.id).catch(() => {}); if (videoURLs[it.id]) { URL.revokeObjectURL(videoURLs[it.id]); delete videoURLs[it.id]; } }
+  const g = svGroups[svG]; g.items.splice(svI, 1);
+  toast('🗑️ Story deleted');
+  if (!g.items.length) { svGroups.splice(svG, 1); if (svG >= svGroups.length || !svGroups.length) return closeStory(); svI = 0; }
+  else svI = Math.min(svI, g.items.length - 1);
+  showStory();
 }
 $('#sv').addEventListener('click', e => {
   const a = e.target.closest('[data-sv]')?.dataset.sv; if (!a) return;
+  const who = svGroups[svG]?.user;
   if (a === 'next') svNext(); else if (a === 'prev') svPrev(); else if (a === 'close') closeStory();
   else if (a === 'pause') { svPause(!svPaused); toast(svPaused ? '⏸ Paused' : '▶️ Playing'); }
-  else if (a === 'like') { const b = $('#svLike'); b.classList.toggle('liked'); if (b.classList.contains('liked')) toast('❤️ Liked ' + STORIES[svIdx].user + "'s story"); }
+  else if (a === 'like') { const b = $('#svLike'); b.classList.toggle('liked'); if (b.classList.contains('liked')) toast('❤️ Liked ' + who + "'s story"); }
+  else if (a === 'user') { closeStory(); openUser(who); }
+  else if (a === 'delete') deleteMyStory();
+  else if (a === 'add') { closeStory(); openUpload('story'); }
 });
 let holdTimer;
 $('#svCard').addEventListener('pointerdown', e => { if (e.target.closest('.sv-tap')) holdTimer = setTimeout(() => svPause(true), 180); });
@@ -801,7 +887,7 @@ $('#svReply').addEventListener('focus', () => svPause(true));
 $('#svReply').addEventListener('blur', () => svPause(false));
 $('#svForm').addEventListener('submit', e => {
   e.preventDefault(); const v = $('#svReply').value.trim(); if (!v) return;
-  $('#svReply').value = ''; $('#svReply').blur(); toast('✉️ Reply sent to ' + STORIES[svIdx].user);
+  $('#svReply').value = ''; $('#svReply').blur(); toast('✉️ Reply sent to ' + svGroups[svG].user);
 });
 
 /* ================= FEED ================= */
@@ -816,8 +902,8 @@ function postHTML(p) {
   const following = state.following.includes(p.user);
   return `<article class="post" id="post-${p.id}" data-id="${p.id}">
     <div class="post-head">
-      <div class="av-ring"><img src="${u.av}" alt="" loading="lazy"></div>
-      <div class="who"><b>${esc(p.user)}${u.verified ? verifiedSvg : ''}</b><small>${p.location ? esc(p.location) : esc(u.name)}</small></div>
+      <div class="av-ring" data-user="${esc(p.user)}"><img src="${u.av}" alt="" loading="lazy"></div>
+      <div class="who"><b data-user="${esc(p.user)}">${esc(p.user)}${u.verified ? verifiedSvg : ''}</b><small>${p.location ? esc(p.location) : esc(u.name)}</small></div>
       ${mine ? '' : `<button class="follow-pill ${following?'on':''}" data-action="follow">${following?'Following':'Follow'}</button>`}
       <button class="icon-btn" data-action="menu" aria-label="More">${icon('i-more')}</button>
     </div>
@@ -955,7 +1041,7 @@ function openActivity() {
   ];
   // only link items whose post still exists
   openSheet(`<h3>Activity</h3>` + items.map(([u, txt, t, img, pid]) => `
-    <div class="act-item" ${postById(pid) ? `data-goto="${pid}" role="button" tabindex="0"` : ''}><img class="a" src="${user(u).av}" alt=""><p><b>${u}</b> ${esc(txt)} <small>${t}</small></p>
+    <div class="act-item" ${postById(pid) ? `data-goto="${pid}" role="button" tabindex="0"` : ''}><img class="a" src="${user(u).av}" alt="" data-user="${u}"><p><b data-user="${u}">${u}</b> ${esc(txt)} <small>${t}</small></p>
     ${img ? `<img class="t" src="${img}" alt="">` : `<button class="follow-pill ${state.following.includes(u)?'on':''}" data-follow-u="${u}">${state.following.includes(u)?'Following':'Follow back'}</button>`}</div>`).join(''));
 }
 $('#sheet').addEventListener('click', e => {
@@ -984,10 +1070,27 @@ function toggleFollow(u) {
 let lastTap = { id:null, t:0 };
 document.addEventListener('click', e => {
   const nav = e.target.closest('[data-nav]');
-  if (nav) { go(nav.dataset.nav); return; }
+  if (nav) {
+    if (nav.dataset.nav === 'profile' && profileUser !== ME) { profileUser = ME; profileTab = 'grid'; }
+    go(nav.dataset.nav); return;
+  }
 
+  const ue = e.target.closest('[data-user]');
+  if (ue) { closeAll(); openUser(ue.dataset.user); return; }
+
+  if (e.target.closest('[data-action="add-story"]')) { openUpload('story'); return; }
+  if (e.target.closest('[data-my-story]')) {
+    activeMyStories().length ? openStories(storyGroups(), 0) : openUpload('story'); return;
+  }
   const st = e.target.closest('[data-story]');
-  if (st) { openStory(+st.dataset.story); return; }
+  if (st) { const gs = storyGroups(); openStories(gs, Math.max(0, gs.findIndex(g => g.user === st.dataset.story))); return; }
+
+  const hl = e.target.closest('[data-hl]');
+  if (hl) {
+    if (hl.dataset.hl === ME) { if (state.myStories.length) openStories([{ user:ME, items:state.myStories.map(myItem) }]); }
+    else { const s = STORIES.find(x => x.user === hl.dataset.hl); if (s) openStories([demoGroup(s)]); }
+    return;
+  }
 
   const gr = e.target.closest('[data-goto-reel]');
   if (gr) { go('reels'); scrollToReel(gr.dataset.gotoReel); return; }
@@ -1001,6 +1104,9 @@ document.addEventListener('click', e => {
 
   switch (a) {
     case 'upload': openUpload(); break;
+    case 'back': { const to = backView; profileUser = ME; profileTab = 'grid'; go(to); break; }
+    case 'follow-user': toggleFollow(profileUser); renderProfile(); break;
+    case 'message': toast('💬 Messages are coming soon'); break;
     case 'close-upload': case 'close-sheet': closeAll(); break;
     case 'activity': openActivity(); break;
     case 'upload-reel': openUpload(); break;
@@ -1049,18 +1155,26 @@ document.addEventListener('submit', e => {
 });
 
 /* ================= UPLOAD ================= */
-let upData = null, upVideo = null;
+let upData = null, upVideo = null, upMode = 'post';
+const upBtnText = () => upMode === 'story' ? 'Share to story' : upVideo ? 'Share reel' : 'Share post';
 const fileInput = $('#fileInput'), drop = $('#drop');
 function resetUpload() {
   upData = null; fileInput.value = '';
   if (upVideo) URL.revokeObjectURL(upVideo.url); upVideo = null;
   $('#upCaption').value = ''; $('#upLocation').value = ''; $('#capCount').textContent = '0';
   drop.querySelectorAll('img,video,.change,.kind').forEach(n => n.remove());
-  $('#postBtn').disabled = true; $('#postBtn').textContent = 'Share post';
-  $('#upLocation').style.display = '';
+  $('#postBtn').disabled = true; $('#postBtn').textContent = upBtnText();
+  $('#upLocation').style.display = upMode === 'story' ? 'none' : '';
 }
-function openUpload() {
-  closeAll(); resetUpload();
+function openUpload(mode = 'post') {
+  closeAll(); upMode = mode; resetUpload();
+  const story = mode === 'story';
+  $('#upTitle').textContent = story ? 'Add to your story' : 'Create new post';
+  $('#drop h4').textContent = story ? 'Add a photo or video' : 'Drag photos or videos here';
+  $('#drop p').textContent = story ? 'Your story stays in the ring for 24 hours' : 'Photos become posts · videos become Reels';
+  $('#upCaption').placeholder = story ? 'Add text to your story (optional) ✨' : 'Write a caption… add #hashtags ✨';
+  $('#upCaption').maxLength = story ? 120 : 2200;
+  $('.counter').innerHTML = `<span id="capCount">0</span>/${story ? 120 : '2,200'}`;
   $('#upAv').src = user(ME).av; $('#upName').textContent = ME;
   $('#uploadModal').classList.add('open'); $('#backdrop').classList.add('open');
 }
@@ -1072,7 +1186,7 @@ fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(
 $('#upCaption').addEventListener('input', e => $('#capCount').textContent = e.target.value.length.toLocaleString());
 
 // Compress & center-crop to 4:5 so photos stay small enough for localStorage
-function compress(file, maxW = 1080, q = 0.82) {
+function compress(file, maxW = 1080, q = 0.82, ratio = 4/5) {
   return new Promise((res, rej) => {
     const reader = new FileReader();
     reader.onerror = rej;
@@ -1080,7 +1194,7 @@ function compress(file, maxW = 1080, q = 0.82) {
       const im = new Image();
       im.onerror = rej;
       im.onload = () => {
-        const ratio = 4/5; let sw = im.width, sh = im.height, sx = 0, sy = 0;
+        let sw = im.width, sh = im.height, sx = 0, sy = 0;
         if (sw/sh > ratio) { sw = sh*ratio; sx = (im.width - sw)/2; } else { sh = sw/ratio; sy = (im.height - sh)/2; }
         const w = Math.min(maxW, sw), h = w/ratio;
         const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
@@ -1101,7 +1215,7 @@ async function handleFile(file) {
   if (!file.type.startsWith('image/')) { toast('Please choose a photo or video'); return; }
   try {
     resetMedia();
-    upData = await compress(file);
+    upData = upMode === 'story' ? await compress(file, 720, 0.8, 9/16) : await compress(file);
     drop.insertAdjacentHTML('beforeend', `<img src="${upData.full}" alt="Preview"><span class="change">Change photo</span>`);
     $('#postBtn').disabled = false; $('#upCaption').focus();
   } catch (e) { toast('Could not read that image'); }
@@ -1109,7 +1223,7 @@ async function handleFile(file) {
 function resetMedia() {
   upData = null; if (upVideo) URL.revokeObjectURL(upVideo.url); upVideo = null;
   drop.querySelectorAll('img,video,.change,.kind').forEach(n => n.remove());
-  $('#postBtn').textContent = 'Share post'; $('#upLocation').style.display = '';
+  $('#postBtn').textContent = upBtnText(); $('#upLocation').style.display = upMode === 'story' ? 'none' : '';
 }
 const MAX_VIDEO_MB = 80;
 async function handleVideo(file) {
@@ -1117,8 +1231,8 @@ async function handleVideo(file) {
   resetMedia();
   const url = URL.createObjectURL(file);
   upVideo = { file, url, poster: null };
-  drop.insertAdjacentHTML('beforeend', `<video src="${url}" muted loop playsinline autoplay></video><span class="kind">REEL</span><span class="change">Change video</span>`);
-  $('#postBtn').disabled = false; $('#postBtn').textContent = 'Share reel';
+  drop.insertAdjacentHTML('beforeend', `<video src="${url}" muted loop playsinline autoplay></video><span class="kind">${upMode === 'story' ? 'STORY' : 'REEL'}</span><span class="change">Change video</span>`);
+  $('#postBtn').disabled = false; $('#postBtn').textContent = upBtnText();
   $('#upLocation').style.display = 'none'; $('#upCaption').focus();
   const mine = upVideo; const poster = await videoPoster(url);
   if (upVideo === mine) upVideo.poster = poster;
@@ -1160,7 +1274,27 @@ async function postReel() {
   closeAll(); resetUpload(); renderReels(); go('reels'); scrollToReel(id, true);
   toast('🎬 Your reel is live!');
 }
+async function postStory() {
+  const btn = $('#postBtn'); btn.disabled = true; btn.textContent = 'Sharing…';
+  const fail = msg => { if (msg) toast(msg); btn.disabled = false; btn.textContent = upBtnText(); };
+  const id = 's' + Date.now().toString(36), text = $('#upCaption').value.trim();
+  let st;
+  if (upVideo) {
+    const poster = upVideo.poster || await videoPoster(upVideo.url);
+    try { await idb.put(id, upVideo.file); } catch (e) { return fail('⚠️ Could not save video on this device'); }
+    videoURLs[id] = URL.createObjectURL(upVideo.file);
+    st = { id, kind:'video', poster, text, created:Date.now() };
+  } else st = { id, kind:'img', src:upData.full, text, created:Date.now() };
+  state.myStories.push(st);
+  if (!save()) {
+    if (st.kind === 'img') { st.src = upData.make(540, 0.6); if (!save()) { state.myStories.pop(); return fail(); } }
+    else { state.myStories.pop(); idb.del(id).catch(() => {}); return fail(); }
+  }
+  closeAll(); resetUpload(); renderStories(); if (current === 'profile') renderProfile();
+  toast('✨ Added to your story');
+}
 $('#postBtn').addEventListener('click', () => {
+  if (upMode === 'story') { if (upVideo || upData) postStory(); return; }
   if (upVideo) { postReel(); return; }
   if (!upData) return;
   const post = {
@@ -1221,7 +1355,7 @@ function reelHTML(r) {
       <div class="r-disc"><img src="${u.av}" alt=""></div>
     </div>
     <div class="r-info">
-      <div class="r-user"><div class="av-ring"><img src="${u.av}" alt=""></div><span>${esc(r.user)}</span>${u.verified ? verifiedSvg : ''}
+      <div class="r-user"><div class="av-ring" data-user="${esc(r.user)}"><img src="${u.av}" alt=""></div><span data-user="${esc(r.user)}">${esc(r.user)}</span>${u.verified ? verifiedSvg : ''}
         ${mine ? '' : `<button class="r-follow ${following?'on':''}" data-r="follow">${following?'Following':'Follow'}</button>`}</div>
       <div class="r-cap" data-r="cap">${richText(r.caption)}</div>
       <div class="r-audio"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><div class="mq"><span>${esc(r.audio)}</span></div></div>
@@ -1357,42 +1491,67 @@ function reelGridItem(r) {
     <span class="g-views"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>${fmt(r.views)}</span>
     <div class="g-over"><span>${icon('i-heart')}${fmt(r.likes)}</span><span>${icon('i-comment')}${r.comments.length}</span></div></div>`;
 }
+let profileUser = ME, backView = 'home';
+function openUser(u) {
+  if (!USERS[u]) return;
+  if (current !== 'profile') backView = current;
+  if (profileUser !== u) profileTab = 'grid';
+  profileUser = u; go('profile');
+}
 function renderProfile() {
-  const me = user(ME);
-  const mine = state.posts.filter(p => p.user === ME);
-  const others = state.posts.filter(p => p.user !== ME);
-  const gridPosts = [...mine, ...others];   // profile showcase: own posts first, then reposts
-  const myReels = [...state.reels.filter(r => r.user === ME), ...state.reels.filter(r => r.user !== ME)];
-  const list = profileTab === 'grid' ? gridPosts : profileTab === 'reels' ? myReels : [...state.posts, ...state.reels].filter(p => p.saved);
-  const hls = [['Travel','beach'],['Food','food'],['Mochi','cat'],['Hikes','mountain'],['Friends','boy']];
+  const pu = profileUser, u = user(pu), isMe = pu === ME;
+  if (!isMe && profileTab === 'saved') profileTab = 'grid';
+  const posts = isMe ? [...state.posts.filter(p => p.user === ME), ...state.posts.filter(p => p.user !== ME)]  // your showcase: own posts first
+                     : state.posts.filter(p => p.user === pu);
+  const reels = isMe ? [...state.reels.filter(r => r.user === ME), ...state.reels.filter(r => r.user !== ME)]
+                     : state.reels.filter(r => r.user === pu);
+  const list = profileTab === 'grid' ? posts : profileTab === 'reels' ? reels : [...state.posts, ...state.reels].filter(p => p.saved);
+  const hasStory = isMe ? activeMyStories().length > 0 : STORIES.some(s => s.user === pu);
+  const avAttr = isMe ? (hasStory ? 'data-my-story title="View your story"' : 'data-action="add-story" title="Add to story"')
+                      : (hasStory ? `data-hl="${esc(pu)}" title="View story"` : '');
+  const following = state.following.includes(pu);
+  const demoHls = [['Travel','fatima.clicks','beach'],['Food','zara.eats','food'],['Mochi','whiskers.daily','cat'],['Hikes','hamza.wanders','mountain'],['Friends','ali.vibes','boy']];
+  let hls = '';
+  if (isMe) {
+    const last = state.myStories[state.myStories.length - 1];
+    hls += `<div class="hl new" data-action="add-story"><div>+</div>New</div>`;
+    if (last) hls += `<div class="hl" data-hl="${ME}"><div><img src="${esc(last.poster || last.src || '')}" alt=""></div>My stories</div>`;
+    hls += demoHls.map(([n, who, k]) => `<div class="hl" data-hl="${who}"><div><img src="${avatar(k)}" alt=""></div>${n}</div>`).join('');
+  } else if (hasStory) {
+    const s = STORIES.find(x => x.user === pu);
+    hls = `<div class="hl" data-hl="${esc(pu)}"><div><img src="${avatar(s.img)}" alt=""></div>Story</div>`;
+  }
+  const emptyMsg = { grid:['No posts yet', isMe ? 'Share your first photo!' : 'When they share photos, you’ll see them here.'],
+                     reels:['No reels yet', isMe ? 'Upload a video to make your first reel.' : 'No reels shared yet.'],
+                     saved:['Nothing saved yet','Tap the bookmark on any post to save it here.'] }[profileTab];
   $('#profile').innerHTML = `
+    ${isMe ? '' : `<div class="p-bar"><button class="icon-btn" data-action="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${esc(pu)}</div>`}
     <div class="p-top">
-      <div class="p-av" data-action="upload" title="Add story"><img src="${me.av}" alt=""></div>
+      <div class="p-av ${hasStory ? '' : 'none'}" ${avAttr}><img src="${u.av}" alt=""></div>
       <div class="p-stats">
-        <div><b>${gridPosts.length}</b><span>Posts</span></div>
-        <div><b>1.2k</b><span>Followers</span></div>
-        <div><b>340</b><span>Following</span></div>
+        <div><b>${posts.length + (isMe ? 0 : reels.length)}</b><span>Posts</span></div>
+        <div><b>${u.followers}</b><span>Followers</span></div>
+        <div><b>${u.following}</b><span>Following</span></div>
       </div>
     </div>
-    <div class="p-name">${esc(me.name)} ${verifiedSvg}</div>
-    <div class="p-handle">@${ME} · Digital creator</div>
-    <div class="p-bio">📸 Capturing little moments, big feelings
-☕ Chai lover · 🌍 Lahore → everywhere
-✨ Living life one pixel at a time</div>
-    <a class="p-link" href="#" onclick="return false">${icon('i-link','ico')} pixora.app/ayesha</a>
+    <div class="p-name">${esc(u.name)} ${u.verified ? verifiedSvg : ''}</div>
+    <div class="p-handle">@${esc(pu)} · ${esc(u.role)}</div>
+    <div class="p-bio">${esc(u.bio)}</div>
+    ${isMe ? `<a class="p-link" href="#" onclick="return false">${icon('i-link','ico')} pixora.app/ayesha</a>` : ''}
     <div class="p-btns">
-      <button class="primary" data-action="upload">New post</button>
+      ${isMe ? `<button class="primary" data-action="upload">New post</button><button data-action="add-story">Add story</button>`
+             : `<button class="${following ? 'following' : 'primary'}" data-action="follow-user">${following ? 'Following ✓' : 'Follow'}</button><button data-action="message">Message</button>`}
       <button id="shareProfile">Share profile</button>
     </div>
-    <div class="highlights">${hls.map(([n,k]) => `<div class="hl" data-story="${STORIES.findIndex(s=>s.img===k)}"><div><img src="${avatar(k)}" alt=""></div>${n}</div>`).join('')}</div>
+    ${hls ? `<div class="highlights">${hls}</div>` : ''}
     <div class="tabs">
       <button class="tab ${profileTab==='grid'?'active':''}" data-tab="grid" aria-label="Posts">${icon('i-grid')}</button>
       <button class="tab ${profileTab==='reels'?'active':''}" data-tab="reels" aria-label="Reels">${icon('i-reels')}</button>
-      <button class="tab ${profileTab==='saved'?'active':''}" data-tab="saved" aria-label="Saved">${icon('i-save')}</button>
+      ${isMe ? `<button class="tab ${profileTab==='saved'?'active':''}" data-tab="saved" aria-label="Saved">${icon('i-save')}</button>` : ''}
       <button class="tab" data-tab="tagged" aria-label="Tagged">${icon('i-tag')}</button>
     </div>
     <div class="grid">${list.length ? list.map(x => reelById(x.id) ? reelGridItem(x) : gridItem(x)).join('') :
-      `<div class="empty">${icon('i-save')}<h4>${profileTab==='saved'?'Nothing saved yet':profileTab==='reels'?'No reels yet':'No posts yet'}</h4><p>${profileTab==='saved'?'Tap the bookmark on any post to save it here.':'Share your first photo!'}</p></div>`}</div>`;
+      `<div class="empty">${icon(profileTab === 'reels' ? 'i-reels' : profileTab === 'saved' ? 'i-save' : 'i-grid')}<h4>${emptyMsg[0]}</h4><p>${emptyMsg[1]}</p></div>`}</div>`;
 }
 $('#profile').addEventListener('click', async e => {
   const t = e.target.closest('[data-tab]');
@@ -1401,7 +1560,8 @@ $('#profile').addEventListener('click', async e => {
     profileTab = t.dataset.tab; renderProfile(); return;
   }
   if (e.target.closest('#shareProfile')) {
-    const ok = await copyText(location.href.split('#')[0] + '#profile'); toast(ok ? '✅ Profile link copied' : 'Copy failed');
+    const link = location.href.split('#')[0] + (profileUser === ME ? '#profile' : '#user-' + profileUser);
+    const ok = await copyText(link); toast(ok ? '✅ Profile link copied' : 'Copy failed');
   }
 });
 
@@ -1476,6 +1636,7 @@ if (h.startsWith('#post-')) jumpTo(h.slice(6));
 else if (h.startsWith('#reel-')) { go('reels'); scrollToReel(h.slice(6)); }
 else if (h === '#reels') go('reels');
 else if (h === '#profile') go('profile');
+else if (h.startsWith('#user-')) openUser(decodeURIComponent(h.slice(6)));
 setInterval(() => document.querySelectorAll('.post').forEach(card => { // keep timestamps fresh
   const p = postById(card.dataset.id); if (p) card.querySelector('.time').textContent = agoLong(p.created);
 }), 60000);
