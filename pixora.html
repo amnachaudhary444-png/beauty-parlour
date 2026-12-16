@@ -509,6 +509,42 @@ body.chat-on{overflow:hidden}
 .composer.typing-on .c-icon{display:none}
 .composer.typing-on .c-send{display:block}
 
+/* ---------- Live messaging (Firebase) ---------- */
+.live-card{margin:4px 8px 16px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.live-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+.live-card h3{font-family:'Poppins';font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px}
+.live-card p{color:var(--muted);font-size:13.5px;margin:4px 0 12px}
+.live-card .row{display:flex;gap:8px;flex-wrap:wrap}
+.live-card .row button,.btn-ghost{height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:13.5px;background:var(--bg2)}
+.live-card .row .primary{background:var(--grad-d);color:#fff}
+.live-card .err{color:#ff3b5c}
+.live-me{display:flex;align-items:center;gap:10px}
+.live-me img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.live-me .who{flex:1;min-width:0}
+.live-me small{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:5px}
+.live-me small::before{content:"";width:7px;height:7px;border-radius:50%;background:#2fd36b}
+.live-me button{height:34px;padding:0 12px;border-radius:10px;background:var(--bg2);font-weight:600;font-size:12.5px}
+.live-tag{font-size:10px;font-weight:800;letter-spacing:.5px;color:#fff;background:var(--grad-d);padding:3px 7px;border-radius:6px}
+h4.sub{font-weight:700;font-size:13px;color:var(--muted);margin:14px 6px 6px}
+.steps{padding-left:20px;margin:0 0 14px;font-size:13.5px;line-height:1.5}
+.steps li{margin-bottom:6px}
+.code-box{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg2);font-weight:600;font-size:12.5px}
+.code-head button{background:var(--text);color:var(--bg);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600}
+.code-box pre{margin:0;padding:10px 12px;font-size:11px;line-height:1.45;max-height:170px;overflow:auto;background:var(--input);white-space:pre}
+.fld{display:block;width:100%;border:1px solid var(--border);border-radius:14px;background:var(--input);padding:12px 14px;outline:none;font-size:16px;margin-bottom:10px;transition:border-color .2s;resize:vertical}
+.fld:focus{border-color:var(--purple)}
+textarea.fld{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.fld-label{display:block;font-weight:600;font-size:13px;margin:4px 2px 6px}
+.fld-err{color:#ff3b5c;font-size:13px;min-height:18px;margin:-2px 2px 4px}
+.fld-note{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.5}
+.fld-note a{color:var(--purple);font-weight:600}
+body.dark .fld-note a{color:#b18cff}
+.btn-ghost{width:100%;margin-top:8px;height:46px}
+.av-pick{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.av-pick img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.av-pick button{background:var(--bg2);padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px}
+
 /* Toast */
 .toast{position:fixed;left:50%;bottom:100px;z-index:300;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:rgba(20,20,28,.92);color:#fff;padding:12px 18px;border-radius:14px;font-weight:500;font-size:13.5px;
@@ -703,6 +739,12 @@ body.dark .toast{background:rgba(250,250,255,.95);color:#111}
 (() => {
 'use strict';
 
+/* ================= FIREBASE CONFIG (real messaging) =================
+   To give everyone who opens this file real messaging, paste your Firebase web config here, e.g.
+   const FIREBASE_CONFIG = { apiKey: "AIza...", authDomain: "your-app.firebaseapp.com", projectId: "your-app", appId: "1:123:web:abc" };
+   Leave it as null to set Firebase up from inside the app instead (Messages → Set up Firebase). */
+const FIREBASE_CONFIG = null;
+
 /* ================= DATA ================= */
 const PH = {
   girl:     'https://images.unsplash.com/photo-1494790108377-be9c29b29330',
@@ -879,7 +921,7 @@ const agoLong = t => {
   const w = {m:'minute',h:'hour',d:'day',w:'week'}[u];
   return `${n} ${w}${n>1?'s':''} ago`;
 };
-const user = u => USERS[u] || { name:u, av:avatar('girl') };
+const user = u => USERS[u] || (typeof u === 'string' && u.startsWith('live:') ? liveUserView(u.slice(5)) : null) || { name:u, av:avatar('girl') };
 const richText = s => esc(s).replace(/(#[\wÀ-￿]+)/g,'<span class="tag">$1</span>').replace(/(@[\w.]+)/g,'<span class="tag">$1</span>');
 const verifiedSvg = `<svg class="verified" viewBox="0 0 24 24"><path fill="url(#gradStroke)" d="M12 1.5l2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3.1L2.6 15.8l1-3.1-1-3.1L5.2 7.7l1-3.1 3.2.2z"/><path d="m8 12.2 2.6 2.6L16.2 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const icon = (id, cls='ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -1115,7 +1157,8 @@ function openShare(p) {
   const link = postLink(p.id);
   openSheet(`<h3>Share</h3>
     <div class="share-preview"><img src="${p.thumb || p.img || p.poster}" alt=""><div><b>${esc(p.user)}</b><small>${esc(p.caption)}</small></div></div>
-    <div class="send-row">${Object.keys(USERS).filter(u => u !== ME).map(u => `<button class="send-to" data-dm-send="${u}" data-id="${p.id}"><img src="${user(u).av}" alt=""><span>${u}</span></button>`).join('')}</div>
+    <div class="send-row">${liveSendTargets().map(uid => { const q = liveUserView(uid);
+      return `<button class="send-to" data-live-send="${uid}" data-id="${p.id}"><img src="${q.av}" alt=""><span>${esc(q.username)}</span></button>`; }).join('')}${Object.keys(USERS).filter(u => u !== ME).map(u => `<button class="send-to" data-dm-send="${u}" data-id="${p.id}"><img src="${user(u).av}" alt=""><span>${u}</span></button>`).join('')}</div>
     <div class="share-row">
       <button class="share-opt" data-share="wa" data-id="${p.id}"><span class="bubble b-wa">${icon('i-wa')}</span>WhatsApp</button>
       <button class="share-opt" data-share="ig" data-id="${p.id}"><span class="bubble b-ig">${icon('i-ig')}</span>Instagram</button>
@@ -1133,6 +1176,18 @@ async function copyText(text) {
   }
 }
 $('#sheet').addEventListener('click', async e => {
+  const ls = e.target.closest('[data-live-send]');
+  if (ls) {
+    if (ls.classList.contains('sent')) return;
+    const it = findItem(ls.dataset.id), pic = it.thumb || it.img || it.poster || '';
+    const snap = { id:it.id, user:it.user, caption:(it.caption || '').slice(0, 200), reel:!!reelById(it.id), img:/^https?:/.test(pic) ? pic : null };
+    ls.classList.add('sent'); ls.querySelector('span').textContent = 'Sending…';
+    liveSend({ post:snap }, ls.dataset.liveSend).then(ok => {
+      ls.querySelector('span').textContent = ok ? 'Sent ✓' : 'Failed'; if (!ok) ls.classList.remove('sent');
+      if (ok) toast('📨 Sent to ' + esc(liveUserView(ls.dataset.liveSend).username));
+    });
+    return;
+  }
   const ds = e.target.closest('[data-dm-send]');
   if (ds) {
     if (ds.classList.contains('sent')) return;
@@ -1229,6 +1284,11 @@ function toggleFollow(u) {
 /* ================= GLOBAL CLICK DELEGATION ================= */
 let lastTap = { id:null, t:0 };
 document.addEventListener('click', e => {
+  const lc = e.target.closest('[data-live-chat]');
+  if (lc) { e.preventDefault(); openLiveChat(lc.dataset.liveChat); return; }
+  const lv = e.target.closest('[data-live]');
+  if (lv) { e.preventDefault(); liveAction(lv.dataset.live); return; }
+
   const nav = e.target.closest('[data-nav]');
   if (nav) {
     if (nav.dataset.nav === 'profile' && profileUser !== ME) { profileUser = ME; profileTab = 'grid'; }
@@ -1270,7 +1330,7 @@ document.addEventListener('click', e => {
     case 'back': { const to = backView; profileUser = ME; profileTab = 'grid'; go(to); break; }
     case 'follow-user': toggleFollow(profileUser); renderProfile(); break;
     case 'message': openChat(profileUser); break;
-    case 'new-chat': openSheet(`<h3>New message</h3>` + Object.keys(USERS).filter(u => u !== ME).map(u =>
+    case 'new-chat': openSheet(`<h3>New message</h3>` + liveNewChatHTML() + Object.keys(USERS).filter(u => u !== ME).map(u =>
       `<button class="user-pick" data-open-chat="${u}"><img src="${user(u).av}" alt=""><div><b>${u}</b><small>${esc(user(u).name)}</small></div></button>`).join('')); break;
     case 'close-upload': case 'close-sheet': closeAll(); break;
     case 'activity': openActivity(); break;
@@ -1663,7 +1723,7 @@ let chatUser = null;
 const typing = {}, replyTimers = {};
 
 function updateDmBadge() {
-  const n = Object.values(state.dms).filter(c => c.unread).length, b = $('#dmBadge');
+  const n = Object.values(state.dms).filter(c => c.unread).length + liveUnreadCount(), b = $('#dmBadge');
   b.textContent = n; b.style.display = n ? '' : 'none';
 }
 function preview(m) {
@@ -1679,7 +1739,10 @@ function renderInbox() {
   const convs = Object.entries(state.dms)
     .filter(([u, c]) => c.msgs.length && USERS[u] && (!q || u.includes(q) || user(u).name.toLowerCase().includes(q)))
     .sort((a, b) => lastMsg(b[1]).t - lastMsg(a[1]).t);
-  $('#dmList').innerHTML = '<h4>Messages</h4>' + (convs.length ? convs.map(([u, c]) => {
+  const liveActive = LIVE.status === 'signedin' ? Object.keys(LIVE.people).filter(uid => uid !== LIVE.me.uid && LIVE.people[uid].username && activeText(uid) === 'Active now') : [];
+  $('#activeRow').insertAdjacentHTML('afterbegin', liveActive.map(uid => { const p = liveUserView(uid);
+    return `<div class="act-u" data-live-chat="${uid}"><div class="pic"><img src="${p.av}" alt=""><span class="online"></span></div><span>${esc(p.username)}</span></div>`; }).join(''));
+  $('#dmList').innerHTML = liveSectionHTML(q) + `<h4 ${LIVE.status === 'signedin' ? 'class="sub"' : ''}>${LIVE.status === 'signedin' ? 'Demo chats' : 'Messages'}</h4>` + (convs.length ? convs.map(([u, c]) => {
     const m = lastMsg(c);
     return `<div class="conv ${c.unread ? 'unread' : ''}" data-open-chat="${u}">
       <div class="pic"><img src="${user(u).av}" alt="">${ONLINE.includes(u) ? '<span class="online"></span>' : ''}</div>
@@ -1699,25 +1762,26 @@ function fmtWhen(t) {
   return d.toLocaleDateString([], { day:'numeric', month:'short' }) + ', ' + time;
 }
 function shareCard(p) {
-  const isReel = !!reelById(p.id);
-  return `<div class="bubble-m share" data-open-${isReel ? 'reel' : 'post'}="${p.id}">
+  const isReel = !!reelById(p.id) || !!p.reel, pic = p.thumb || p.img || p.poster;
+  return `<div class="bubble-m share" data-open-${isReel ? 'reel' : 'post'}="${esc(p.id)}">
     <div class="sh-head"><img src="${user(p.user).av}" alt=""><span>${esc(p.user)}</span></div>
-    <div class="sh-media"><img src="${p.thumb || p.img || p.poster}" alt="">${isReel ? '<span class="rbadge"><svg viewBox="0 0 24 24"><use href="#i-reels"/></svg></span>' : ''}</div>
+    ${pic ? '' : `<p>${isReel ? '🎬 Reel' : '📎 Post'}</p>`}<div class="sh-media" ${pic ? '' : 'hidden'}><img src="${esc(pic || '')}" alt="">${isReel ? '<span class="rbadge"><svg viewBox="0 0 24 24"><use href="#i-reels"/></svg></span>' : ''}</div>
     <p>${esc(p.caption)}</p></div>`;
 }
 function msgHTML(m, last) {
   const me = m.from === ME;
   let inner;
-  if (m.post) { const p = findItem(m.post); inner = p ? shareCard(p) : '<div class="bubble-m">This post is no longer available</div>'; }
+  if (m.post) { const p = typeof m.post === 'string' ? findItem(m.post) : (findItem(m.post.id) || m.post); inner = p ? shareCard(p) : '<div class="bubble-m">This post is no longer available</div>'; }
   else if (m.img) inner = `<div class="bubble-m img"><img src="${m.img}" alt="Photo"></div>`;
   else inner = (m.story ? `<div class="story-ref"><small>${me ? 'You replied to their story' : 'Replied to your story'}</small><img src="${esc(m.story)}" alt=""></div>` : '')
              + `<div class="bubble-m ${isEmojiOnly(m.text) ? 'big' : ''}">${esc(m.text)}</div>`;
   return `<div class="msg ${me ? 'me' : 'them'} ${last ? 'last' : ''} ${m.liked ? 'has-react' : ''}" data-mid="${m.id}">
-    ${me ? '' : `<img class="mav" src="${user(m.from).av}" alt="" data-user="${m.from}">`}
+    ${me ? '' : `<img class="mav" src="${user(m.from).av}" alt="" ${USERS[m.from] ? `data-user="${m.from}"` : ''}>`}
     <div class="mcol">${inner}${m.liked ? '<span class="react">❤️</span>' : ''}</div></div>`;
 }
 function renderChat(keepScroll) {
   if (!chatUser) return;
+  if (chatMode === 'live') return renderLiveChat(keepScroll);
   const c = dmOf(chatUser), u = user(chatUser), body = $('#chatBody');
   const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
   const prevTop = body.scrollTop;
@@ -1737,6 +1801,8 @@ function renderChat(keepScroll) {
 }
 function openChat(u) {
   if (!USERS[u] || u === ME) return;
+  if (chatMode === 'live') closeChat();
+  chatMode = 'demo';
   closeAll();
   chatUser = u;
   const c = dmOf(u); c.unread = 0; save(); updateDmBadge();
@@ -1750,6 +1816,7 @@ function openChat(u) {
   if (matchMedia('(pointer:fine)').matches) setTimeout(() => $('#chatInput').focus(), 300);
 }
 function closeChat() {
+  if (chatMode === 'live') liveCloseChat();
   chatUser = null;
   $('#chat').classList.remove('open'); document.body.classList.remove('chat-on');
   if (current === 'dm') renderInbox();
@@ -1792,26 +1859,34 @@ function scheduleReply(u, m) {
     }, 1100 + Math.random() * 1400);
   }, 700 + Math.random() * 500);
 }
-$('#chatInput').addEventListener('input', e => $('#composer').classList.toggle('typing-on', !!e.target.value.trim()));
+$('#chatInput').addEventListener('input', e => {
+  $('#composer').classList.toggle('typing-on', !!e.target.value.trim());
+  if (chatMode === 'live' && e.target.value.trim()) liveTypingPing();
+});
 $('#composer').addEventListener('submit', e => {
   e.preventDefault();
   const inp = $('#chatInput'), text = inp.value.trim(); if (!text || !chatUser) return;
+  if (chatMode === 'live') { inp.value = ''; $('#composer').classList.remove('typing-on'); liveSend({ text }); return; }
   if (sendMsg(chatUser, { text })) { inp.value = ''; $('#composer').classList.remove('typing-on'); }
 });
 $('#chatFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !chatUser) return;
   if (!f.type.startsWith('image/')) { toast('Please choose a photo'); return; }
-  try { const d = await compress(f, 640, 0.72); sendMsg(chatUser, { img: d.full }); }
+  try {
+    const d = await compress(f, 640, 0.72);
+    if (chatMode === 'live') { const img = d.full.length > 700000 ? d.make(480, 0.6) : d.full; liveSend({ img }); }
+    else sendMsg(chatUser, { img: d.full });
+  }
   catch (err) { toast('Could not read that image'); }
 });
 let msgTap = { id:null, t:0 };
 $('#chat').addEventListener('click', e => {
   const a = e.target.closest('[data-chat]')?.dataset.chat;
   if (a === 'back') return closeChat();
-  if (a === 'profile') { const u = chatUser; closeChat(); openUser(u); return; }
+  if (a === 'profile') { if (chatMode === 'live') return; const u = chatUser; closeChat(); openUser(u); return; }
   if (a === 'call' || a === 'video') { toast(a === 'call' ? '📞 Voice calls aren’t available in this demo' : '📹 Video calls aren’t available in this demo'); return; }
   if (a === 'photo' || a === 'gallery') { $('#chatFile').click(); return; }
-  if (a === 'heart') { sendMsg(chatUser, { text:'❤️' }); return; }
+  if (a === 'heart') { chatMode === 'live' ? liveSend({ text:'❤️' }) : sendMsg(chatUser, { text:'❤️' }); return; }
   const op = e.target.closest('[data-open-post]'), orl = e.target.closest('[data-open-reel]');
   if (op) { const id = op.dataset.openPost; closeChat(); go('home'); jumpTo(id); return; }
   if (orl) { const id = orl.dataset.openReel; closeChat(); go('reels'); scrollToReel(id); return; }
@@ -1820,12 +1895,376 @@ $('#chat').addEventListener('click', e => {
   if (msg) {
     const now = Date.now();
     if (msgTap.id === msg.dataset.mid && now - msgTap.t < 320) {
-      const m = dmOf(chatUser).msgs.find(x => x.id === msg.dataset.mid);
-      if (m) { m.liked = !m.liked; save(); renderChat(true); }
+      if (chatMode === 'live') liveToggleLike(msg.dataset.mid);
+      else { const m = dmOf(chatUser).msgs.find(x => x.id === msg.dataset.mid); if (m) { m.liked = !m.liked; save(); renderChat(true); } }
       msgTap = { id:null, t:0 };
     } else msgTap = { id:msg.dataset.mid, t:now };
   }
 });
+
+/* ================= LIVE MESSAGING (Firebase) ================= */
+// Real chats between real accounts. Uses Firebase Authentication (email + password) and Cloud Firestore.
+const FB_KEY = 'pixora_firebase_config', FB_VER = '10.12.2';
+const FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember(chatId) {
+      return request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+    }
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid;
+    }
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    match /chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.members
+                    && request.resource.data.members.size() == 2;
+      allow update: if signedIn() && request.auth.uid in resource.data.members
+                    && request.resource.data.members == resource.data.members;
+      match /messages/{msgId} {
+        allow read: if signedIn() && isMember(chatId);
+        allow create: if signedIn() && isMember(chatId) && request.resource.data.from == request.auth.uid;
+        allow update: if signedIn() && isMember(chatId)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liked']);
+      }
+    }
+  }
+}`;
+const LIVE = { status:'off', error:'', warn:'', fb:null, me:null, people:{}, peopleLoaded:false, chats:[], chatId:null, partner:null,
+               msgs:[], loaded:false, unsubs:[], unsubMsgs:null, tick:0, beat:0, wasTyping:false, notifiedAt:Date.now(), typingAt:0 };
+let chatMode = 'demo', authAvData = '';
+const liveCfg = () => { if (FIREBASE_CONFIG) return FIREBASE_CONFIG; try { return JSON.parse(localStorage.getItem(FB_KEY)); } catch (e) { return null; } };
+const tsMs = t => t && t.toMillis ? t.toMillis() : (typeof t === 'number' ? t : 0);
+const initialsAv = name => {
+  const ch = esc(((name || '?').trim()[0] || '?').toUpperCase());
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3E7A"/><stop offset=".55" stop-color="#7B2FF7"/><stop offset="1" stop-color="#FF9A3D"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="46" font-weight="700" fill="#fff">${ch}</text></svg>`);
+};
+function liveUserView(uid) {
+  const p = (typeof LIVE !== 'undefined' && LIVE.people[uid]) || {};
+  return { name:p.name || p.username || 'Pixora user', username:p.username || 'user', av:p.avatar || initialsAv(p.name || p.username),
+           verified:false, role:'on Pixora', followers:'', bio:'' };
+}
+const activeText = uid => {
+  const ls = tsMs(LIVE.people[uid]?.lastSeen); if (!ls) return 'Offline';
+  return Date.now() - ls < 150e3 ? 'Active now' : 'Active ' + ago(ls) + ' ago';
+};
+const liveUnread = c => !!(LIVE.me && c.lastFrom && c.lastFrom !== LIVE.me.uid && tsMs(c.lastAt) > tsMs(c.readAt?.[LIVE.me.uid]));
+const liveUnreadCount = () => LIVE.status === 'signedin' ? LIVE.chats.filter(liveUnread).length : 0;
+const livePartner = c => c.members.find(x => x !== LIVE.me.uid);
+function liveSendTargets() {
+  if (LIVE.status !== 'signedin') return [];
+  const recent = LIVE.chats.filter(c => c.lastAt).sort((a, b) => tsMs(b.lastAt) - tsMs(a.lastAt)).map(livePartner);
+  const others = Object.keys(LIVE.people).filter(uid => uid !== LIVE.me.uid && !recent.includes(uid));
+  return [...recent, ...others].filter(uid => LIVE.people[uid]?.username).slice(0, 12);
+}
+function authMsg(e) {
+  const c = (e && e.code) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Wrong email or password.';
+  if (c.includes('email-already-in-use')) return 'That email already has an account. Try signing in.';
+  if (c.includes('weak-password')) return 'Password must be at least 6 characters.';
+  if (c.includes('invalid-email')) return 'Please enter a valid email address.';
+  if (/operation-not-allowed|configuration-not-found/.test(c)) return 'Email/Password sign-in is off. Turn it on in Firebase → Authentication → Sign-in method.';
+  if (c.includes('network-request-failed') || c === 'unavailable') return 'No connection to Firebase. Check your internet.';
+  if (c.includes('api-key') || c.includes('invalid-api-key')) return 'Your Firebase config looks wrong. Paste it again in Firebase settings.';
+  if (c.includes('too-many-requests')) return 'Too many tries. Wait a minute and try again.';
+  if (c === 'permission-denied') return 'Firestore blocked this. Publish the security rules from the setup screen.';
+  if (c === 'taken') return 'That username is already taken.';
+  if (c === 'bad-username') return 'Username: 3–20 lowercase letters, numbers, dots or underscores.';
+  if (c === 'no-name') return 'Please enter your name.';
+  return (e && e.message) || 'Something went wrong. Please try again.';
+}
+function liveErr(e) {
+  console.error('[Pixora live]', e);
+  LIVE.warn = authMsg(e); refreshLiveUI();
+}
+function refreshLiveUI() { updateDmBadge(); if (current === 'dm' && !chatUser) renderInbox(); }
+
+async function liveInit() {
+  const cfg = liveCfg();
+  if (!cfg) { LIVE.status = 'off'; return refreshLiveUI(); }
+  LIVE.status = 'loading'; refreshLiveUI();
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A0, A, F] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+    const app = A0.initializeApp(cfg);
+    const auth = A.getAuth(app), db = F.getFirestore(app);
+    if (cfg.useEmulator) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings:true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
+    LIVE.fb = { A, F, auth, db };
+    LIVE.status = 'signedout'; refreshLiveUI();
+    A.onAuthStateChanged(auth, onLiveAuth);
+  } catch (e) {
+    console.error(e); LIVE.status = 'error';
+    LIVE.error = 'Could not start Firebase. Check your internet connection and the config you pasted.'; refreshLiveUI();
+  }
+}
+function onLiveAuth(u) {
+  LIVE.unsubs.forEach(f => f()); LIVE.unsubs = []; clearInterval(LIVE.beat);
+  if (chatMode === 'live') closeChat();
+  LIVE.me = u; LIVE.people = {}; LIVE.peopleLoaded = false; LIVE.chats = []; LIVE.warn = '';
+  if (!u) { LIVE.status = 'signedout'; return refreshLiveUI(); }
+  LIVE.status = 'signedin';
+  const { F, db } = LIVE.fb;
+  LIVE.unsubs.push(F.onSnapshot(F.query(F.collection(db, 'users'), F.limit(300)), snap => {
+    snap.forEach(d => { LIVE.people[d.id] = d.data({ serverTimestamps:'estimate' }); });
+    LIVE.peopleLoaded = true; refreshLiveUI(); if (chatMode === 'live') updateLiveHeader();
+  }, liveErr));
+  LIVE.unsubs.push(F.onSnapshot(F.query(F.collection(db, 'chats'), F.where('members', 'array-contains', u.uid)), snap => {
+    LIVE.chats = snap.docs.map(d => ({ id:d.id, ...d.data({ serverTimestamps:'estimate' }) }));
+    snap.docChanges().forEach(ch => {   // pop-up for new incoming messages
+      if (ch.type === 'removed') return;
+      const c = { id:ch.doc.id, ...ch.doc.data({ serverTimestamps:'estimate' }) };
+      const t = tsMs(c.lastAt), open = chatMode === 'live' && LIVE.chatId === c.id;
+      if (c.lastFrom && c.lastFrom !== u.uid && t > LIVE.notifiedAt && !open) {
+        LIVE.notifiedAt = t; toast(`💬 ${esc(liveUserView(c.lastFrom).name)}: ${esc((c.lastText || '').slice(0, 40))}`);
+      }
+    });
+    refreshLiveUI();
+    if (chatMode === 'live') { updateLiveHeader(); renderChat(true); liveMarkRead(); }
+  }, liveErr));
+  const beat = () => { if (!document.hidden) F.setDoc(F.doc(db, 'users', u.uid), { lastSeen:F.serverTimestamp() }, { merge:true }).catch(() => {}); };
+  beat(); LIVE.beat = setInterval(beat, 60e3);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && chatMode === 'live') liveMarkRead(); });
+
+function liveSectionHTML(q) {
+  const st = LIVE.status;
+  if (st === 'off') return `<div class="live-card"><h3>🔥 Real messaging</h3>
+    <p>Chat with real friends on any phone or computer, using your own free Firebase project.</p>
+    <div class="row"><button class="primary" data-live="setup">Set up Firebase</button></div></div>`;
+  if (st === 'loading') return `<div class="live-card"><h3>🔥 Connecting to Firebase…</h3><p>One moment.</p></div>`;
+  if (st === 'error') return `<div class="live-card"><h3>⚠️ Firebase problem</h3><p class="err">${esc(LIVE.error)}</p>
+    <div class="row"><button class="primary" data-live="setup">Fix setup</button></div></div>`;
+  if (st === 'signedout') return `<div class="live-card"><h3>💬 Message real people</h3>
+    <p>Sign in or create a Pixora account to chat with friends in real time.</p>
+    <div class="row"><button class="primary" data-live="signup">Create account</button><button data-live="signin">Sign in</button><button data-live="setup">Firebase settings</button></div></div>`;
+  const me = LIVE.me.uid, mine = LIVE.people[me], v = liveUserView(me);
+  let html = `<div class="live-card"><div class="live-me"><img src="${v.av}" alt=""><div class="who"><b>${esc(v.name)}</b><small>@${esc(v.username)} · live</small></div>
+    <button data-live="invite">Invite</button><button data-live="signout">Sign out</button></div>
+    ${LIVE.peopleLoaded && !mine?.username ? `<p style="margin:12px 0 8px">Pick a username so friends can find you.</p><div class="row"><button class="primary" data-live="profile">Finish profile</button></div>` : ''}
+    ${LIVE.warn ? `<p class="err" style="margin:10px 0 0">${esc(LIVE.warn)}</p>` : ''}</div><h4>Live chats</h4>`;
+  const rows = LIVE.chats.filter(c => c.lastAt).map(c => ({ c, uid:livePartner(c) }))
+    .filter(r => r.uid && (!q || (liveUserView(r.uid).username + ' ' + liveUserView(r.uid).name).toLowerCase().includes(q)))
+    .sort((a, b) => tsMs(b.c.lastAt) - tsMs(a.c.lastAt));
+  if (!rows.length) return html + `<p class="fld-note" style="margin:0 8px 6px">No live chats yet. Tap ✏️ to message someone on Pixora.</p>`;
+  return html + rows.map(({ c, uid }) => {
+    const p = liveUserView(uid), unread = liveUnread(c), typ = Date.now() - tsMs(c.typing?.[uid]) < 6000;
+    return `<div class="conv ${unread ? 'unread' : ''}" data-live-chat="${uid}">
+      <div class="pic"><img src="${p.av}" alt="">${activeText(uid) === 'Active now' ? '<span class="online"></span>' : ''}</div>
+      <div class="meta"><b>${esc(p.name)}</b><p>${typ ? 'Typing…' : (c.lastFrom === me ? 'You: ' : '') + esc(c.lastText || '') + ' · ' + ago(tsMs(c.lastAt))}</p></div>
+      ${unread ? '<span class="udot"></span>' : '<span class="live-tag">LIVE</span>'}</div>`;
+  }).join('');
+}
+function liveNewChatHTML() {
+  if (LIVE.status !== 'signedin') return LIVE.status === 'off' ? '' : '';
+  const people = Object.keys(LIVE.people).filter(uid => uid !== LIVE.me.uid && LIVE.people[uid].username);
+  return `<input class="fld" id="liveFind" placeholder="Search people on Pixora" autocomplete="off">
+    <div id="livePeople">${people.length ? people.map(uid => { const p = liveUserView(uid);
+      return `<button class="user-pick" data-live-chat="${uid}" data-find="${esc((p.username + ' ' + p.name).toLowerCase())}"><img src="${p.av}" alt=""><div><b>${esc(p.username)}</b><small>${esc(p.name)} · ${activeText(uid)}</small></div></button>`; }).join('')
+      : `<p class="fld-note" style="margin:0 4px 8px">Nobody else has joined yet. <a href="#" data-live="invite">Invite friends</a> to create an account.</p>`}</div>
+    <h4 class="sub">Demo friends</h4>`;
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'liveFind') return;
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#livePeople [data-find]').forEach(b => b.style.display = b.dataset.find.includes(q) ? '' : 'none');
+});
+
+function openLiveSetup() {
+  const cfg = liveCfg(), local = cfg && !FIREBASE_CONFIG;
+  openSheet(`<h3>🔥 Real messaging setup</h3>
+    <ol class="steps">
+      <li>Open <b>console.firebase.google.com</b>, click <b>Create a project</b> (the free plan is enough).</li>
+      <li><b>Build → Authentication → Get started</b>, then turn on <b>Email/Password</b>.</li>
+      <li><b>Build → Firestore Database → Create database</b>. Open its <b>Rules</b> tab, replace everything with the rules below and click <b>Publish</b>.</li>
+      <li><b>Project settings ⚙️ → Your apps → Web (&lt;/&gt;)</b>. Register an app and copy the <b>firebaseConfig</b> code.</li>
+      <li>Paste it below and tap <b>Connect</b>.</li>
+    </ol>
+    <div class="code-box"><div class="code-head">Firestore security rules <button data-live="copy-rules">Copy</button></div><pre>${esc(FIRESTORE_RULES)}</pre></div>
+    <label class="fld-label" for="fbCfg">Your firebaseConfig</label>
+    <textarea class="fld" id="fbCfg" rows="7" spellcheck="false" placeholder='const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  ...
+};'>${local ? esc(JSON.stringify(cfg, null, 2)) : ''}</textarea>
+    <p class="fld-err" id="fbErr"></p>
+    <button class="btn-post" data-live="save-config">Connect</button>
+    ${local ? '<button class="btn-ghost" data-live="remove-config">Disconnect Firebase</button>' : ''}
+    ${FIREBASE_CONFIG ? '<p class="fld-note">This copy of Pixora already has Firebase built in (FIREBASE_CONFIG in the file).</p>' : ''}
+    <p class="fld-note">To let friends chat without pasting anything: put this config into <b>FIREBASE_CONFIG</b> at the top of the script in pixora.html, put the file online (for example on Vercel or Firebase Hosting) and share the link. The config is not a password: the rules above keep everyone's chats private.</p>`);
+}
+function parseFbConfig(t) {
+  const out = {}, re = /["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId|useEmulator)["']?\s*:\s*(?:["']([^"']*)["']|(true|false))/g;
+  let m; while ((m = re.exec(t))) out[m[1]] = m[2] !== undefined ? m[2] : m[3] === 'true';
+  return out.apiKey && out.projectId ? out : null;
+}
+function openLiveAuth(mode) {      // 'signin' | 'signup' | 'profile'
+  const up = mode !== 'signin', prof = mode === 'profile'; authAvData = '';
+  openSheet(`<h3>${prof ? 'Finish your profile' : up ? 'Create your Pixora account' : 'Welcome back 👋'}</h3>
+    <form id="authForm" data-mode="${mode}" novalidate>
+      ${up ? `<div class="av-pick"><img id="authAv" src="${initialsAv('?')}" alt=""><button type="button" data-live="pick-av">Add profile photo</button><input type="file" id="authAvFile" accept="image/*" hidden></div>
+        <input class="fld" name="name" placeholder="Full name" maxlength="40" autocomplete="name">
+        <input class="fld" name="username" placeholder="Username (e.g. amna.clicks)" maxlength="20" autocapitalize="none" autocomplete="username">` : ''}
+      ${prof ? '' : `<input class="fld" name="email" type="email" placeholder="Email" autocomplete="email">
+        <input class="fld" name="password" type="password" placeholder="Password (6+ characters)" autocomplete="${up ? 'new-password' : 'current-password'}">`}
+      <p class="fld-err" id="authErr"></p>
+      <button class="btn-post" type="submit">${prof ? 'Save' : up ? 'Create account' : 'Sign in'}</button>
+    </form>
+    ${prof ? '' : `<p class="fld-note" style="text-align:center">${up ? 'Already have an account?' : 'New to Pixora?'} <a href="#" data-live="${up ? 'signin' : 'signup'}">${up ? 'Sign in' : 'Create account'}</a></p>`}`);
+}
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'authAvFile' || !e.target.files[0]) return;
+  try { const d = await compress(e.target.files[0], 200, 0.8, 1); authAvData = d.full; $('#authAv').src = authAvData; }
+  catch (err) { toast('Could not read that image'); }
+});
+document.addEventListener('submit', e => { if (e.target.id === 'authForm') { e.preventDefault(); submitAuth(e.target); } });
+async function submitAuth(f) {
+  const { A, F, auth, db } = LIVE.fb, mode = f.dataset.mode, err = $('#authErr'), btn = f.querySelector('button[type=submit]');
+  const v = n => (f.elements[n]?.value || '').trim(), label = btn.textContent;
+  err.textContent = ''; btn.disabled = true; btn.textContent = 'Please wait…';
+  try {
+    if (mode === 'signin') await A.signInWithEmailAndPassword(auth, v('email'), f.elements.password.value);
+    else {
+      const username = v('username').toLowerCase().replace(/^@/, ''), name = v('name');
+      if (!name) throw { code:'no-name' };
+      if (!/^[a-z0-9._]{3,20}$/.test(username)) throw { code:'bad-username' };
+      let cred = null;
+      if (mode === 'signup') cred = await A.createUserWithEmailAndPassword(auth, v('email'), f.elements.password.value);
+      const uid = auth.currentUser.uid;
+      try {
+        await F.runTransaction(db, async tx => {
+          const ref = F.doc(db, 'usernames', username), snap = await tx.get(ref);
+          if (snap.exists()) throw { code:'taken' };
+          tx.set(ref, { uid });
+          tx.set(F.doc(db, 'users', uid), { uid, username, name, avatar:authAvData, createdAt:F.serverTimestamp(), lastSeen:F.serverTimestamp() }, { merge:true });
+        });
+      } catch (e2) { if (cred) await cred.user.delete().catch(() => {}); throw e2; }
+    }
+    closeAll(); toast(mode === 'signin' ? '👋 Signed in' : '🎉 Your account is ready. Say hi to someone!');
+  } catch (e) { err.textContent = authMsg(e); btn.disabled = false; btn.textContent = label; }
+}
+async function liveAction(a) {
+  const fb = LIVE.fb;
+  if (a === 'setup') return openLiveSetup();
+  if (a === 'signin' || a === 'signup' || a === 'profile') return fb ? openLiveAuth(a) : openLiveSetup();
+  if (a === 'pick-av') return $('#authAvFile')?.click();
+  if (a === 'copy-rules') { const ok = await copyText(FIRESTORE_RULES); return toast(ok ? '✅ Rules copied' : 'Copy failed. Select the rules and copy them.'); }
+  if (a === 'save-config') {
+    const cfg = parseFbConfig($('#fbCfg').value);
+    if (!cfg) { $('#fbErr').textContent = 'Couldn’t find apiKey and projectId. Paste the whole firebaseConfig block.'; return; }
+    localStorage.setItem(FB_KEY, JSON.stringify(cfg)); save();
+    toast('🔥 Connecting…'); location.hash = 'dm'; setTimeout(() => location.reload(), 400); return;
+  }
+  if (a === 'remove-config') {
+    if (fb && LIVE.me) await fb.A.signOut(fb.auth).catch(() => {});
+    localStorage.removeItem(FB_KEY); save(); location.hash = 'dm'; setTimeout(() => location.reload(), 200); return;
+  }
+  if (a === 'signout') { await fb.A.signOut(fb.auth); return toast('Signed out'); }
+  if (a === 'invite') {
+    const link = location.href.split('#')[0];
+    if (location.protocol === 'file:') return toast('📤 Put Pixora online first (e.g. Vercel), then share that link');
+    const ok = await copyText(link); toast(ok ? '🔗 Link copied. Friends sign up there to chat with you' : 'Copy failed');
+  }
+}
+
+/* ---- live chat screen ---- */
+async function openLiveChat(puid) {
+  if (LIVE.status !== 'signedin' || !LIVE.people[puid] || puid === LIVE.me.uid) return;
+  if (!LIVE.people[LIVE.me.uid]?.username) { toast('Finish your profile first'); return openLiveAuth('profile'); }
+  const { F, db } = LIVE.fb, me = LIVE.me.uid, id = [me, puid].sort().join('_');
+  closeAll(); if (chatUser) closeChat();
+  chatMode = 'live'; chatUser = 'live:' + puid;
+  Object.assign(LIVE, { chatId:id, partner:puid, msgs:[], loaded:false, wasTyping:false, typingAt:0 });
+  updateLiveHeader(); $('#chatInput').value = ''; $('#composer').classList.remove('typing-on');
+  renderChat();
+  $('#chat').classList.add('open'); document.body.classList.add('chat-on');
+  if (current === 'reels') pauseAllReels();
+  if (matchMedia('(pointer:fine)').matches) setTimeout(() => $('#chatInput').focus(), 300);
+  try { await F.setDoc(F.doc(db, 'chats', id), { members:[me, puid].sort() }, { merge:true }); }
+  catch (e) { liveErr(e); toast('⚠️ ' + authMsg(e)); return; }
+  if (LIVE.chatId !== id) return;
+  LIVE.unsubMsgs = F.onSnapshot(F.query(F.collection(db, 'chats', id, 'messages'), F.orderBy('createdAt'), F.limitToLast(150)), snap => {
+    LIVE.msgs = snap.docs.map(d => ({ id:d.id, ...d.data({ serverTimestamps:'estimate' }) })); LIVE.loaded = true;
+    renderChat(true); liveMarkRead();
+  }, liveErr);
+  LIVE.tick = setInterval(updateLiveHeader, 1500);
+}
+function liveCloseChat() {
+  if (LIVE.unsubMsgs) LIVE.unsubMsgs(); LIVE.unsubMsgs = null; clearInterval(LIVE.tick);
+  if (LIVE.typingAt && LIVE.chatId) { const { F, db } = LIVE.fb; F.updateDoc(F.doc(db, 'chats', LIVE.chatId), { [`typing.${LIVE.me.uid}`]:F.deleteField() }).catch(() => {}); }
+  Object.assign(LIVE, { chatId:null, partner:null, msgs:[], typingAt:0 });
+  chatMode = 'demo';
+}
+function updateLiveHeader() {
+  if (chatMode !== 'live' || !LIVE.partner) return;
+  const p = liveUserView(LIVE.partner), c = LIVE.chats.find(x => x.id === LIVE.chatId);
+  const typ = Date.now() - tsMs(c?.typing?.[LIVE.partner]) < 6000, st = typ ? 'Typing…' : activeText(LIVE.partner);
+  $('#chatAv').src = p.av; $('#chatName').textContent = p.name;
+  $('#chatStatus').textContent = st; $('#chatOnline').style.display = typ || st === 'Active now' ? '' : 'none';
+  if (typ !== LIVE.wasTyping) { LIVE.wasTyping = typ; renderChat(true); }
+}
+function renderLiveChat(keepScroll) {
+  const body = $('#chatBody'), me = LIVE.me.uid, p = liveUserView(LIVE.partner);
+  const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80, prevTop = body.scrollTop;
+  let html = `<div class="chat-intro"><img src="${p.av}" alt=""><h3>${esc(p.name)}</h3><p>@${esc(p.username)} · on Pixora · <span class="live-tag">LIVE</span></p></div>`;
+  if (!LIVE.loaded) html += '<div class="day-sep">Loading messages…</div>';
+  else if (!LIVE.msgs.length) html += `<div class="day-sep">Say hi to ${esc(p.name)} 👋</div>`;
+  const list = LIVE.msgs.map(m => ({ id:m.id, from:m.from === me ? ME : chatUser, text:m.text, img:m.img, post:m.post, liked:m.liked, t:tsMs(m.createdAt) || Date.now() }));
+  let prevT = 0;
+  list.forEach((m, i) => {
+    if (m.t - prevT > H) html += `<div class="day-sep">${fmtWhen(m.t)}</div>`;
+    prevT = m.t;
+    const nx = list[i + 1];
+    html += msgHTML(m, !nx || nx.from !== m.from || nx.t - m.t > H);
+  });
+  const c = LIVE.chats.find(x => x.id === LIVE.chatId), lm = LIVE.msgs[LIVE.msgs.length - 1];
+  if (lm && lm.from === me && !LIVE.wasTyping && tsMs(c?.readAt?.[LIVE.partner]) >= tsMs(lm.createdAt)) html += '<div class="seen">Seen</div>';
+  if (LIVE.wasTyping) html += `<div class="msg them last"><img class="mav" src="${p.av}" alt=""><div class="typing"><i></i><i></i><i></i></div></div>`;
+  body.innerHTML = html;
+  body.scrollTop = keepScroll && !atBottom ? prevTop : body.scrollHeight;
+}
+const livePreview = m => m.text ? m.text.slice(0, 80) : m.img ? '📷 Photo' : m.post ? (m.post.reel ? '🎬 Shared a reel' : '📎 Shared a post') : '';
+async function liveSend(m, toUid) {
+  if (LIVE.status !== 'signedin') return false;
+  const { F, db } = LIVE.fb, me = LIVE.me.uid, puid = toUid || LIVE.partner;
+  if (!puid) return false;
+  const id = [me, puid].sort().join('_');
+  try {
+    if (toUid) await F.setDoc(F.doc(db, 'chats', id), { members:[me, puid].sort() }, { merge:true });
+    const b = F.writeBatch(db);
+    b.set(F.doc(F.collection(db, 'chats', id, 'messages')), { ...m, from:me, liked:false, createdAt:F.serverTimestamp() });
+    b.update(F.doc(db, 'chats', id), { lastText:livePreview(m), lastFrom:me, lastAt:F.serverTimestamp(),
+      [`typing.${me}`]:F.deleteField(), [`readAt.${me}`]:F.serverTimestamp() });
+    LIVE.typingAt = 0;
+    await b.commit();
+    return true;
+  } catch (e) { liveErr(e); toast('⚠️ Message not sent: ' + esc(authMsg(e))); return false; }
+}
+let lastRead = 0;
+function liveMarkRead() {
+  if (chatMode !== 'live' || document.hidden || !LIVE.chatId) return;
+  const c = LIVE.chats.find(x => x.id === LIVE.chatId);
+  if (!c || !liveUnread(c) || Date.now() - lastRead < 1000) return;
+  lastRead = Date.now();
+  const { F, db } = LIVE.fb;
+  F.updateDoc(F.doc(db, 'chats', LIVE.chatId), { [`readAt.${LIVE.me.uid}`]:F.serverTimestamp() }).catch(liveErr);
+}
+function liveTypingPing() {
+  if (Date.now() - LIVE.typingAt < 2500 || !LIVE.chatId) return;
+  LIVE.typingAt = Date.now();
+  const { F, db } = LIVE.fb;
+  F.updateDoc(F.doc(db, 'chats', LIVE.chatId), { [`typing.${LIVE.me.uid}`]:F.serverTimestamp() }).catch(() => {});
+}
+function liveToggleLike(mid) {
+  const m = LIVE.msgs.find(x => x.id === mid); if (!m) return;
+  const { F, db } = LIVE.fb;
+  F.updateDoc(F.doc(db, 'chats', LIVE.chatId, 'messages', mid), { liked:!m.liked }).catch(liveErr);
+}
 
 /* ================= PROFILE ================= */
 let profileTab = 'grid';
@@ -1980,6 +2419,7 @@ applyTheme();
 $('#navAv').src = user(ME).av;
 if (state.activitySeen) $('#actDot').style.display = 'none';
 updateDmBadge();
+liveInit();
 renderAll();
 save();
 const h = location.hash;
