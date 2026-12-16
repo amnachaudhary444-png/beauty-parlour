@@ -626,13 +626,16 @@ const seedPosts = () => {
   ];
 };
 
-// Demo clips: public-domain (CC0) sample videos from MDN's GitHub repo, WebM first with an MP4 backup.
-// Replace them with your own clips any time.
-const GH = 'https://raw.githubusercontent.com/mdn/';
+// Demo clips: free sample videos hosted on GitHub (MDN, Blender open movies, Chromium test media).
+// WebM first with an MP4 backup where one exists. Replace them with your own clips any time.
+const GH = 'https://raw.githubusercontent.com/';
 const CLIPS = {
-  flower: [GH+'interactive-examples/main/live-examples/media/cc0-videos/flower.webm', GH+'interactive-examples/main/live-examples/media/cc0-videos/flower.mp4'],
-  friday: [GH+'interactive-examples/main/live-examples/media/cc0-videos/friday.mp4'],
-  bunny:  [GH+'learning-area/main/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm', GH+'learning-area/main/html/multimedia-and-embedding/video-and-audio-content/rabbit320.mp4']
+  sintel: [GH+'mdn/learning-area/main/javascript/apis/video-audio/finished/video/sintel-short.webm', GH+'mdn/learning-area/main/javascript/apis/video-audio/finished/video/sintel-short.mp4'],
+  friday: [GH+'mdn/interactive-examples/main/live-examples/media/cc0-videos/friday.mp4'],
+  bunny:  [GH+'mdn/learning-area/main/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm', GH+'mdn/learning-area/main/html/multimedia-and-embedding/video-and-audio-content/rabbit320.mp4'],
+  flower: [GH+'mdn/interactive-examples/main/live-examples/media/cc0-videos/flower.webm', GH+'mdn/interactive-examples/main/live-examples/media/cc0-videos/flower.mp4'],
+  clouds: [GH+'bower-media-samples/big-buck-bunny-480p-30s/master/video.mp4'],
+  tulip:  [GH+'chromium/chromium/main/media/test/data/tulip2.webm']
 };
 const seedReels = () => {
   const now = Date.now();
@@ -640,17 +643,27 @@ const seedReels = () => {
     ({ id, user:u, clip, poster:full(img), thumb:thumb(img), caption, audio, likes, views, liked:false, saved:false,
        created: now - hrs*H, comments: comments.map(([cu, t], i) => ({ user:cu, text:t, t: now - (hrs - .2*(i+1))*H })) });
   return [
-    r('r1','hamza.wanders','flower','mountain','Nature doesn’t hurry, yet everything blooms 🌸⏳ #timelapse #nature','Slow Bloom · Ambient Chill',12400,98200,3,
-      [['fatima.clicks','This is so calming 😍'],['ali.vibes','How long did this take to shoot?!']]),
-    r('r2','ali.vibes','friday','boy','Friday mood: activated 🕺✨ Who’s out tonight? #fridayvibes #weekend','Friday Feeling · Lofi Beats',8930,61400,7,
-      [['pixora.ayesha','Main character energy 😎'],['hamza.wanders','Count me in 🙌']]),
+    r('r1','hamza.wanders','sintel','mountain','Snow peaks and total silence ❄️🏔️ Some places feel like another world. #wanderlust #mountains','Frozen Peaks · Cinematic',12400,98200,3,
+      [['fatima.clicks','This looks like a movie scene 😍'],['ali.vibes','Take me with you next time!!']]),
+    r('r2','ali.vibes','friday','boy','Sunday classics hit different 🎞️ Old movie night with the squad. #vintage #classicfilm','Old Hollywood · Swing Era',8930,61400,7,
+      [['pixora.ayesha','The black & white aesthetic 🖤'],['hamza.wanders','Movie night invite when? 🍿']]),
     r('r3','whiskers.daily','bunny','cat','When the neighbour’s bunny gets more attention than me 🐰😼 #catsofpixora #jealous','Funny Moments · Mochi',33100,287000,11,
       [['zara.eats','The betrayal 😂'],['fatima.clicks','Mochi for president 🏆']]),
     r('r4','fatima.clicks','flower','beach','Slow mornings, fresh flowers and zero alarms 🌷☕ #aesthetic #slowliving','Morning Light · Petit Biscuit',21500,154000,20,
       [['zara.eats','Okay this is cinematic 🎬'],['whiskers.daily','🌸🌸🌸']]),
-    r('r5','zara.eats','friday','food','Friday = treat yourself day 🍩🎉 Recipe for the bowl in my last post! #foodreels','Weekend Treats · Zara',6720,40300,30,
-      [['pixora.ayesha','Making this tonight!!'],['ali.vibes','Save me some 👀']])
+    r('r5','zara.eats','clouds','food','Cotton-candy skies = dessert inspo 🍭☁️ New pink smoothie bowl recipe coming tomorrow! #foodreels','Sweet Dreams · Zara',6720,40300,30,
+      [['pixora.ayesha','The colours!! 💗'],['ali.vibes','Save me a bowl 👀']]),
+    r('r6','ali.vibes','tulip','boy','Spent the day at the tulip festival 🌷🏍️ The parade was unreal! #festival #springvibes','Spring Parade · Live',4210,27800,40,
+      [['fatima.clicks','So many tulips 😍'],['zara.eats','Next year I’m coming!']])
   ];
+};
+// Keep demo reels up to date for people who already saved the app (likes, comments and saves are kept)
+const syncReels = () => {
+  seedReels().forEach(sd => {
+    const ex = state.reels.find(r => r.id === sd.id);
+    if (ex) Object.assign(ex, { user:sd.user, clip:sd.clip, caption:sd.caption, audio:sd.audio, poster:sd.poster, thumb:sd.thumb });
+    else state.reels.push(sd);
+  });
 };
 
 /* ================= STATE + STORAGE ================= */
@@ -662,7 +675,7 @@ if (!state || !Array.isArray(state.posts)) {
             seen: [], following: ['ali.vibes','fatima.clicks'], activitySeen:false };
 }
 state.seen ||= []; state.following ||= [];
-state.reels ||= seedReels();
+state.reels ||= []; syncReels();
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
