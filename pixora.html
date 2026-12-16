@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Pixora — Share your moments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#FF3E7A; --purple:#7B2FF7; --orange:#FF9A3D;
+  --grad:linear-gradient(90deg,#FF3E7A 0%,#7B2FF7 50%,#FF9A3D 100%);
+  --grad-d:linear-gradient(135deg,#FF3E7A 0%,#7B2FF7 55%,#FF9A3D 100%);
+  --ring:conic-gradient(from 210deg,#FF9A3D,#FF3E7A,#7B2FF7,#FF3E7A,#FF9A3D);
+  --bg:#f6f6f9; --bg2:#eeeef3; --card:#ffffff; --text:#101018; --muted:#7a7a88;
+  --border:rgba(16,16,24,.08); --nav:rgba(255,255,255,.78);
+  --shadow:0 1px 2px rgba(16,16,24,.04),0 8px 28px rgba(16,16,24,.07);
+  --shadow-lg:0 24px 70px rgba(16,16,24,.22);
+  --like:#FF2D55; --input:#f2f2f6;
+  --radius:16px;
+}
+body.dark{
+  --bg:#0a0a0f; --bg2:#14141c; --card:#13131a; --text:#f4f4f8; --muted:#8f8fa0;
+  --border:rgba(255,255,255,.08); --nav:rgba(14,14,20,.72);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  --shadow-lg:0 24px 70px rgba(0,0,0,.6); --input:#1c1c26;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.45;
+  transition:background .35s ease,color .35s ease; min-height:100vh;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+body::before{ /* soft ambient glow */
+  content:"";position:fixed;inset:-20% -10% auto -10%;height:60vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 50% at 20% 30%,rgba(255,62,122,.10),transparent 70%),
+             radial-gradient(35% 45% at 80% 20%,rgba(123,47,247,.10),transparent 70%),
+             radial-gradient(30% 40% at 50% 60%,rgba(255,154,61,.08),transparent 70%);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+svg{display:block}
+.ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Top navbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;background:var(--nav);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{max-width:470px;margin:0 auto;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{
+  font-family:'Poppins',sans-serif;font-weight:800;font-size:29px;letter-spacing:-1px;
+  background:var(--grad);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 6s linear infinite;cursor:pointer;user-select:none;
+}
+@keyframes shine{to{background-position:200% center}}
+.top-actions{display:flex;gap:6px;align-items:center}
+.icon-btn{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;position:relative;transition:background .2s,transform .15s}
+.icon-btn:hover{background:var(--bg2)}
+.icon-btn:active{transform:scale(.9)}
+.dot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px var(--card)}
+.theme-ico .sun{display:none} body.dark .theme-ico .sun{display:block} body.dark .theme-ico .moon{display:none}
+
+main{max-width:470px;margin:0 auto;padding:0 0 20px}
+.view{display:none;animation:fadeUp .35s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Stories ---------- */
+.stories{display:flex;gap:14px;overflow-x:auto;padding:18px 16px 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;width:72px;text-align:center;cursor:pointer}
+.story .ring{width:70px;height:70px;border-radius:50%;padding:3px;background:var(--ring);margin:0 auto;transition:transform .2s}
+.story:hover .ring{transform:scale(1.05)}
+.story.seen .ring{background:var(--border);background:linear-gradient(var(--muted),var(--muted));opacity:.45}
+.story .ring img,.av-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--card);background:var(--bg2)}
+.story span{display:block;font-size:11.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.story.add .ring{background:none;padding:0;position:relative}
+.story.add .ring img{border:0}
+.story.add .plus{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:50%;background:var(--grad-d);color:#fff;display:grid;place-items:center;border:3px solid var(--card);font-weight:700;font-size:15px;line-height:1}
+
+/* ---------- Post card ---------- */
+.feed{display:flex;flex-direction:column;gap:22px;padding:4px 12px}
+.post{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border);transition:background .35s,box-shadow .3s}
+.post.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,100%{box-shadow:var(--shadow)}30%{box-shadow:0 0 0 3px var(--pink),var(--shadow)}}
+.post-head{display:flex;align-items:center;gap:11px;padding:12px 12px 12px 14px}
+.av-ring{width:42px;height:42px;border-radius:50%;padding:2px;background:var(--ring);flex:0 0 auto}
+.av-ring img{border-width:2px}
+.who{flex:1;min-width:0}
+.who b{font-weight:600;font-size:14px;display:flex;align-items:center;gap:4px}
+.who small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verified{width:14px;height:14px;flex:0 0 auto}
+.follow-pill{font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:10px;background:var(--bg2);transition:all .2s}
+.follow-pill.on{background:var(--grad-d);color:#fff}
+.media{position:relative;aspect-ratio:4/5;background:var(--bg2);overflow:hidden;cursor:pointer;user-select:none}
+.media img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease,transform .6s ease}
+.media img.loaded{opacity:1}
+.media::before{ /* shimmer while loading */
+  content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  background-size:200% 100%;animation:shimmer 1.3s infinite;
+}
+body.dark .media::before{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.05) 50%,transparent 70%)}
+.media.ready::before{display:none}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+.burst{position:absolute;left:50%;top:50%;width:110px;height:110px;transform:translate(-50%,-50%) scale(0);pointer-events:none;opacity:0;filter:drop-shadow(0 8px 24px rgba(0,0,0,.3))}
+.burst.go{animation:burst .9s cubic-bezier(.17,.89,.32,1.28) forwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(0);opacity:0}15%{transform:translate(-50%,-50%) scale(1.2);opacity:1}30%{transform:translate(-50%,-50%) scale(.95)}45%,75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+.actions{display:flex;align-items:center;padding:10px 8px 4px}
+.act{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:12px;font-weight:600;font-size:13.5px;transition:transform .15s}
+.act:active{transform:scale(.85)}
+.act .ico{width:25px;height:25px}
+.act.like.on .ico{fill:var(--like);stroke:var(--like)}
+.act.like.pop .ico{animation:pop .45s cubic-bezier(.17,.89,.32,1.49)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.act.save{margin-left:auto}
+.act.save.on .ico{fill:currentColor}
+.likes{padding:2px 16px 0;font-weight:600}
+.likes .num{display:inline-block}
+.likes .num.tick{animation:tick .35s ease}
+@keyframes tick{0%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
+.caption{padding:5px 16px 0;word-wrap:break-word}
+.caption b,.comment b{font-weight:600;margin-right:5px;cursor:pointer}
+.caption .tag{color:#5b6bff} body.dark .caption .tag{color:#9aa4ff}
+.more-link{color:var(--muted);cursor:pointer}
+.comments{list-style:none;padding:4px 16px 0}
+.view-all{color:var(--muted);padding:6px 16px 0;cursor:pointer;display:block;font-size:13.5px}
+.comment{padding:3px 0;word-wrap:break-word;animation:fadeUp .3s ease}
+.comment.new{animation:newc .6s ease}
+@keyframes newc{0%{opacity:0;transform:translateY(6px);background:rgba(255,62,122,.12)}100%{opacity:1;transform:none;background:transparent}}
+.time{color:var(--muted);font-size:11px;letter-spacing:.3px;text-transform:uppercase;padding:8px 16px 0}
+.cform{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px 12px;border-top:1px solid var(--border)}
+.cform img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.cform input{flex:1;border:0;background:transparent;outline:none;font-size:14px;min-width:0}
+.cform input::placeholder{color:var(--muted)}
+.cform .emoji{font-size:17px;opacity:.75}
+.cform button[type=submit]{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.35;pointer-events:none;transition:opacity .2s}
+.cform.ready button[type=submit]{opacity:1;pointer-events:auto}
+
+.end-feed{text-align:center;padding:30px 20px 10px;color:var(--muted)}
+.end-feed .check{width:58px;height:58px;border-radius:50%;margin:0 auto 10px;padding:2px;background:var(--ring)}
+.end-feed .check div{width:100%;height:100%;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.end-feed h4{color:var(--text);font-family:'Poppins';font-weight:600;font-size:16px}
+
+/* ---------- Bottom nav ---------- */
+.bottomnav{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
+  width:min(440px,calc(100% - 24px));height:64px;border-radius:22px;background:var(--nav);
+  backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
+  border:1px solid var(--border);box-shadow:0 12px 40px rgba(16,16,24,.14);
+  display:flex;align-items:center;justify-content:space-around;padding:0 8px;
+}
+.nav-btn{width:52px;height:48px;border-radius:15px;display:grid;place-items:center;position:relative;color:var(--muted);transition:color .2s,transform .15s}
+.nav-btn:active{transform:scale(.88)}
+.nav-btn.active{color:var(--text)}
+.nav-btn.active::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--grad-d)}
+.nav-btn.active .ico{stroke-width:2.4}
+.nav-add{width:52px;height:42px;border-radius:14px;background:var(--grad-d);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(123,47,247,.35);transition:transform .2s}
+.nav-add:hover{transform:translateY(-2px) rotate(-3deg)}
+.nav-add .ico{stroke-width:2.6;width:22px;height:22px}
+.nav-av{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid transparent}
+.nav-btn.active .nav-av{border-color:var(--text)}
+
+/* ---------- Profile ---------- */
+.profile{padding:24px 16px 0}
+.p-top{display:flex;align-items:center;gap:22px}
+.p-av{width:96px;height:96px;border-radius:50%;padding:3px;background:var(--ring);flex:0 0 auto;cursor:pointer}
+.p-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--bg)}
+.p-stats{flex:1;display:flex;justify-content:space-around;text-align:center}
+.p-stats b{display:block;font-family:'Poppins';font-size:19px;font-weight:700}
+.p-stats span{color:var(--muted);font-size:12.5px}
+.p-name{margin-top:14px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:5px}
+.p-handle{color:var(--muted);font-size:13px}
+.p-bio{margin-top:6px;white-space:pre-line}
+.p-link .ico{width:16px;height:16px;stroke:url(#gradStroke)}
+.p-link{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-weight:600;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+.p-btns{display:flex;gap:8px;margin-top:16px}
+.p-btns button{flex:1;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--border);font-weight:600;font-size:13.5px;box-shadow:var(--shadow);transition:transform .15s}
+.p-btns button:active{transform:scale(.96)}
+.p-btns .primary{background:var(--grad-d);color:#fff;border:0}
+.highlights{display:flex;gap:16px;overflow-x:auto;padding:20px 0 6px;scrollbar-width:none}
+.highlights::-webkit-scrollbar{display:none}
+.hl{flex:0 0 auto;width:66px;text-align:center;font-size:11.5px;cursor:pointer}
+.hl div{width:64px;height:64px;border-radius:50%;padding:2px;border:1.5px solid var(--border);margin:0 auto 5px}
+.hl img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.tabs{display:flex;border-top:1px solid var(--border);margin-top:14px}
+.tab{flex:1;display:flex;justify-content:center;padding:12px 0;color:var(--muted);border-top:2px solid transparent;margin-top:-1px;transition:color .2s}
+.tab.active{color:var(--text);border-image:var(--grad) 1}
+.tab .ico{width:22px;height:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.profile .grid{margin:0 -16px}
+.g-item{position:relative;aspect-ratio:4/5;overflow:hidden;cursor:pointer;background:var(--bg2)}
+.g-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.g-item:hover img{transform:scale(1.07)}
+.g-over{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:700;opacity:0;transition:opacity .25s}
+.g-item:hover .g-over{opacity:1}
+.g-over span{display:flex;align-items:center;gap:4px}
+.g-over .ico{width:18px;height:18px;fill:#fff;stroke:#fff}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted)}
+.empty h4{font-family:'Poppins';color:var(--text);font-size:17px;margin:10px 0 4px}
+
+/* Explore */
+.search-wrap{padding:16px 12px 12px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:0 14px;height:46px;box-shadow:var(--shadow)}
+.search input{flex:1;border:0;outline:none;background:transparent}
+.search .ico{width:19px;height:19px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 12px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 15px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-weight:600;font-size:12.5px}
+.chip.on{background:var(--text);color:var(--bg)}
+.explore-grid{padding:0 12px}
+.explore-grid .grid{gap:4px;border-radius:14px;overflow:hidden}
+.explore-grid .g-item:nth-child(5n+1){grid-row:span 2;aspect-ratio:auto}
+
+/* ---------- Overlays / sheets / modal ---------- */
+.backdrop{position:fixed;inset:0;z-index:90;background:rgba(8,8,14,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:50%;bottom:0;z-index:100;width:min(470px,100%);transform:translate(-50%,105%);
+  background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+  transition:transform .38s cubic-bezier(.2,.9,.25,1);box-shadow:var(--shadow-lg);max-height:88vh;overflow:auto;
+}
+.sheet.open{transform:translate(-50%,0)}
+.grabber{width:40px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 14px;background:var(--muted);opacity:.35}
+.sheet h3{font-family:'Poppins';font-size:17px;font-weight:600;text-align:center;margin-bottom:16px}
+.share-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.share-opt{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;padding:6px 0;border-radius:14px;transition:background .2s}
+.share-opt:hover{background:var(--bg2)}
+.share-opt .bubble{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:transform .2s}
+.share-opt:hover .bubble{transform:translateY(-3px)}
+.share-opt .ico{width:27px;height:27px}
+.b-wa{background:linear-gradient(135deg,#25D366,#128C7E)}
+.b-ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.b-link{background:var(--grad-d)}
+.b-more{background:var(--bg2);color:var(--text)!important}
+.link-box{display:flex;align-items:center;gap:8px;background:var(--input);border-radius:14px;padding:6px 6px 6px 14px}
+.link-box input{flex:1;border:0;background:transparent;outline:none;color:var(--muted);font-size:13px;min-width:0}
+.link-box button{background:var(--text);color:var(--bg);font-weight:600;padding:9px 16px;border-radius:10px;font-size:13px}
+.share-preview{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:16px;padding:10px;margin-bottom:18px}
+.share-preview img{width:52px;height:65px;border-radius:10px;object-fit:cover}
+.share-preview div{min-width:0}
+.share-preview b{display:block}
+.share-preview small{color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.menu-list button{width:100%;padding:15px;text-align:center;font-weight:500;font-size:15px;border-top:1px solid var(--border)}
+.menu-list button:first-child{border-top:0}
+.menu-list .danger{color:#ff3b5c;font-weight:700}
+.act-item{display:flex;align-items:center;gap:12px;padding:10px 0}
+.act-item img.a{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.act-item p{flex:1;font-size:13.5px}
+.act-item p small{color:var(--muted)}
+.act-item img.t{width:44px;height:55px;border-radius:8px;object-fit:cover}
+
+/* Upload modal */
+.modal{
+  position:fixed;left:50%;top:50%;z-index:100;width:min(460px,calc(100% - 24px));max-height:calc(100vh - 40px);overflow:auto;
+  transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;
+  background:var(--card);border-radius:24px;box-shadow:var(--shadow-lg);transition:all .32s cubic-bezier(.2,.9,.25,1);
+}
+.modal.open{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 12px 20px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-family:'Poppins';font-weight:600;font-size:17px}
+.drop{margin:16px;border-radius:18px;aspect-ratio:4/5;max-height:46vh;width:calc(100% - 32px);position:relative;overflow:hidden;
+  border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--bg2);margin-left:auto;margin-right:auto}
+.drop.drag{border-color:var(--purple);background:rgba(123,47,247,.07)}
+.drop .ill{width:74px;height:74px;border-radius:22px;background:var(--grad-d);display:grid;place-items:center;color:#fff;box-shadow:0 12px 30px rgba(255,62,122,.35)}
+.drop .ill .ico{width:34px;height:34px}
+.drop h4{font-family:'Poppins';font-weight:600;font-size:16px}
+.drop p{color:var(--muted);font-size:13px}
+.drop .pick{margin-top:6px;background:var(--text);color:var(--bg);padding:10px 20px;border-radius:12px;font-weight:600;font-size:13.5px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop .change{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;backdrop-filter:blur(6px);z-index:2}
+.up-fields{padding:0 16px 16px}
+.up-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:600}
+.up-user img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.up-fields textarea{width:100%;min-height:84px;resize:none;border:1px solid var(--border);border-radius:14px;background:var(--input);padding:12px 14px;outline:none;transition:border-color .2s}
+.up-fields textarea:focus,.up-fields input:focus{border-color:var(--purple)}
+.up-fields input{width:100%;border:1px solid var(--border);border-radius:14px;background:var(--input);padding:11px 14px;outline:none;margin-top:8px}
+.counter{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+.btn-post{width:100%;height:50px;margin-top:12px;border-radius:15px;background:var(--grad-d);background-size:150% 150%;color:#fff;font-weight:700;font-size:15px;font-family:'Poppins';box-shadow:0 12px 28px rgba(123,47,247,.32);transition:opacity .2s,transform .15s}
+.btn-post:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
+.btn-post:not(:disabled):active{transform:scale(.98)}
+
+/* Story viewer */
+.sv{position:fixed;inset:0;z-index:200;background:#000;display:none;align-items:center;justify-content:center}
+.sv.open{display:flex;animation:svIn .3s ease}
+@keyframes svIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.sv-blur{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(40px) brightness(.45);transform:scale(1.2)}
+.sv-card{position:relative;width:min(420px,100%);height:min(100%,calc(100vh));max-height:820px;aspect-ratio:9/16;overflow:hidden;background:#111}
+@media (min-width:520px){.sv-card{height:92vh;border-radius:18px}}
+.sv-card>img{width:100%;height:100%;object-fit:cover}
+.sv-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),transparent 18%,transparent 70%,rgba(0,0,0,.65))}
+.sv-bars{position:absolute;top:12px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.sv-bar{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.sv-bar i{display:block;height:100%;width:0;background:#fff}
+.sv-head{position:absolute;top:24px;left:12px;right:8px;display:flex;align-items:center;gap:10px;color:#fff;z-index:3}
+.sv-head img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.8)}
+.sv-head b{font-weight:600}
+.sv-head small{opacity:.7;margin-left:6px}
+.sv-head .sp{flex:1}
+.sv-head button{color:#fff;width:40px;height:40px;display:grid;place-items:center}
+.sv-text{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.92);color:#111;font-family:'Poppins';font-weight:600;padding:9px 16px;border-radius:12px;font-size:15px;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sv-tap{position:absolute;top:70px;bottom:80px;width:40%;z-index:2}
+.sv-tap.l{left:0}.sv-tap.r{right:0;width:60%}
+.sv-foot{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:3}
+.sv-foot input{flex:1;height:46px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(0,0,0,.2);color:#fff;padding:0 18px;outline:none;backdrop-filter:blur(8px)}
+.sv-foot input::placeholder{color:rgba(255,255,255,.8)}
+.sv-foot button{color:#fff;width:42px;height:42px;display:grid;place-items:center}
+.sv-foot .liked .ico{fill:var(--like);stroke:var(--like)}
+.sv-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);color:#111;display:none;place-items:center;z-index:4}
+@media (min-width:600px){.sv-nav{display:grid}}
+.sv-nav.prev{left:calc(50% - 260px)}.sv-nav.next{right:calc(50% - 260px)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:100px;z-index:300;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:rgba(20,20,28,.92);color:#fff;padding:12px 18px;border-radius:14px;font-weight:500;font-size:13.5px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:all .3s cubic-bezier(.2,.9,.25,1);backdrop-filter:blur(10px);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.dark .toast{background:rgba(250,250,255,.95);color:#111}
+
+@media (max-width:480px){
+  .feed{padding:4px 0;gap:14px}
+  .post{border-radius:var(--radius);margin:0 8px;box-shadow:var(--shadow);border:1px solid var(--border)}
+  .p-av{width:84px;height:84px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gradStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3E7A"/><stop offset=".55" stop-color="#7B2FF7"/><stop offset="1" stop-color="#FF9A3D"/></linearGradient>
+  </defs>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.5-9.3C1.1 7.7 3.3 4 7 4c2.1 0 3.5 1.1 5 2.9C13.5 5.1 14.9 4 17 4c3.7 0 5.9 3.7 4.5 7.2-1.9 4.7-9.5 9.3-9.5 9.3z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20.6 15.2A9 9 0 1 0 17 19.6L21.5 21z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 10.8 13.2M21.5 2.5l-6.8 19-3.9-8.3-8.3-3.9z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.2 12 3l9 7.2V19.5A1.5 1.5 0 0 1 19.5 21H15v-6.5H9V21H4.5A1.5 1.5 0 0 1 3 19.5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m21 21-4.9-4.9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-addsq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-reels" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M3 8.5h18M8.5 3l3 5.5M14 3l3 5.5"/><path d="m10 12 5 3-5 3z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.2 20.8l1.3-4.6A8.8 8.8 0 1 1 7.9 19.6z"/><path d="M9 8.2c-.4 2.8 3.9 7.1 6.8 6.8l.9-1.4-2-1.1-1 .9c-1.2-.5-2.5-1.8-3-3l.9-1-1.1-2z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo" data-nav="home" title="Pixora">Pixora</div>
+    <div class="top-actions">
+      <button class="icon-btn" data-action="upload" aria-label="New post"><svg class="ico"><use href="#i-addsq"/></svg></button>
+      <button class="icon-btn theme-ico" id="themeBtn" aria-label="Toggle dark mode"><svg class="ico moon"><use href="#i-moon"/></svg><svg class="ico sun"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" data-action="activity" aria-label="Notifications"><svg class="ico"><use href="#i-heart"/></svg><span class="dot" id="actDot"></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="stories" id="stories"></div>
+    <div class="feed" id="feed"></div>
+    <div class="end-feed">
+      <div class="check"><div><svg class="ico" style="stroke:url(#gradStroke);stroke-width:2.4"><use href="#i-check"/></svg></div></div>
+      <h4>You're all caught up</h4>
+      <p>You've seen all new posts from the past 3 days.</p>
+    </div>
+  </section>
+
+  <!-- EXPLORE -->
+  <section class="view" id="view-explore">
+    <div class="search-wrap"><label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="searchInput" placeholder="Search posts, people, #tags" autocomplete="off"></label></div>
+    <div class="chips" id="chips"></div>
+    <div class="explore-grid"><div class="grid" id="exploreGrid"></div></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="view-profile">
+    <div class="profile" id="profile"></div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button class="nav-btn active" data-nav="home" aria-label="Home"><svg class="ico"><use href="#i-home"/></svg></button>
+  <button class="nav-btn" data-nav="explore" aria-label="Explore"><svg class="ico"><use href="#i-search"/></svg></button>
+  <button class="nav-add" data-action="upload" aria-label="Upload"><svg class="ico"><use href="#i-plus"/></svg></button>
+  <button class="nav-btn" data-action="reels" aria-label="Reels"><svg class="ico"><use href="#i-reels"/></svg></button>
+  <button class="nav-btn" data-nav="profile" aria-label="Profile"><img class="nav-av" id="navAv" alt=""></button>
+</nav>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grabber"></div><div id="sheetBody"></div></div>
+
+<!-- Upload modal -->
+<div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+  <div class="modal-head">
+    <h3 id="upTitle">Create new post</h3>
+    <button class="icon-btn" data-action="close-upload" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drop" id="drop">
+    <div class="ill"><svg class="ico"><use href="#i-image"/></svg></div>
+    <h4>Drag photos here</h4>
+    <p>JPG, PNG or WEBP — we'll make it look great</p>
+    <span class="pick">Choose from device</span>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <div class="up-fields">
+    <div class="up-user"><img id="upAv" alt=""><span id="upName"></span></div>
+    <textarea id="upCaption" maxlength="2200" placeholder="Write a caption… add #hashtags ✨"></textarea>
+    <div class="counter"><span id="capCount">0</span>/2,200</div>
+    <input id="upLocation" maxlength="60" placeholder="📍 Add location (optional)">
+    <button class="btn-post" id="postBtn" disabled>Share post</button>
+  </div>
+</div>
+
+<!-- Story viewer -->
+<div class="sv" id="sv">
+  <div class="sv-blur" id="svBlur"></div>
+  <button class="sv-nav prev" data-sv="prev" aria-label="Previous"><svg class="ico" style="width:20px"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="sv-card" id="svCard">
+    <div class="sv-bars" id="svBars"></div>
+    <div class="sv-head">
+      <img id="svAv" alt=""><div><b id="svUser"></b><small id="svTime"></small></div><div class="sp"></div>
+      <button data-sv="pause" aria-label="Pause" id="svPause"><svg class="ico" style="width:20px"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <button data-sv="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+    <img id="svImg" alt="Story">
+    <div class="sv-text" id="svText"></div>
+    <div class="sv-tap l" data-sv="prev"></div>
+    <div class="sv-tap r" data-sv="next"></div>
+    <form class="sv-foot" id="svForm">
+      <input id="svReply" placeholder="Send message…" autocomplete="off">
+      <button type="button" data-sv="like" id="svLike" aria-label="Like story"><svg class="ico"><use href="#i-heart"/></svg></button>
+      <button type="submit" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button>
+    </form>
+  </div>
+  <button class="sv-nav next" data-sv="next" aria-label="Next"><svg class="ico" style="width:20px"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= DATA ================= */
+const PH = {
+  girl:     'https://images.unsplash.com/photo-1494790108377-be9c29b29330',
+  boy:      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+  beach:    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
+  food:     'https://images.unsplash.com/photo-1546069901-ba9599a7e63c',
+  cat:      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba',
+  mountain: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e'
+};
+const full = k => `${PH[k]}?w=800&q=85&auto=format&fit=crop`;
+const thumb = k => `${PH[k]}?w=400&q=75&auto=format&fit=crop`;
+const avatar = k => `${PH[k]}?w=160&h=160&q=80&auto=format&fit=crop&crop=faces`;
+const story = k => `${PH[k]}?w=800&h=1422&q=85&auto=format&fit=crop&crop=faces`;
+
+const ME = 'pixora.ayesha';
+const USERS = {
+  'pixora.ayesha': { name:'Ayesha Khan', av:avatar('girl'), verified:true },
+  'ali.vibes':     { name:'Ali Raza', av:avatar('boy'), verified:false },
+  'fatima.clicks': { name:'Fatima Noor', av:avatar('beach'), verified:true },
+  'zara.eats':     { name:'Zara Malik', av:avatar('food'), verified:false },
+  'whiskers.daily':{ name:'Mochi the Cat', av:avatar('cat'), verified:true },
+  'hamza.wanders': { name:'Hamza Iqbal', av:avatar('mountain'), verified:false }
+};
+const STORIES = [
+  { user:'ali.vibes', img:'boy', text:'Golden hour mood 🌅', t:'2h' },
+  { user:'fatima.clicks', img:'beach', text:'Ocean therapy 🌊', t:'4h' },
+  { user:'zara.eats', img:'food', text:'Lunch is served 🥗', t:'6h' },
+  { user:'whiskers.daily', img:'cat', text:'Do not disturb 😼', t:'9h' },
+  { user:'hamza.wanders', img:'mountain', text:'Above the clouds ⛰️', t:'12h' }
+];
+
+const H = 3600e3, M = 60e3;
+const seedPosts = () => {
+  const now = Date.now();
+  return [
+    { id:'p1', user:'pixora.ayesha', img:full('girl'), thumb:thumb('girl'), location:'Lahore, Pakistan',
+      caption:'Smiling because life is too short to be anything else 💕✨ New week, new energy. #pixora #goodvibes #smile',
+      likes:1248, liked:false, saved:false, created: now - 2*H,
+      comments:[
+        { user:'ali.vibes', text:'That smile could light up a whole city 😍', t: now - 1.5*H },
+        { user:'fatima.clicks', text:'Obsessed with this lighting!! 📸', t: now - 1.2*H },
+        { user:'zara.eats', text:'Queen energy 👑', t: now - 50*M }
+      ]},
+    { id:'p2', user:'ali.vibes', img:full('boy'), thumb:thumb('boy'), location:'Islamabad',
+      caption:'Quiet confidence. Loud results. 🖤 Shot on a lazy Sunday afternoon. #portrait #mensstyle',
+      likes:856, liked:false, saved:false, created: now - 5*H,
+      comments:[
+        { user:'hamza.wanders', text:'Bro looks like a movie poster 🔥', t: now - 4*H },
+        { user:'pixora.ayesha', text:'The beard game is strong 😂', t: now - 3*H }
+      ]},
+    { id:'p3', user:'fatima.clicks', img:full('beach'), thumb:thumb('beach'), location:'Maldives',
+      caption:'Turquoise water, white sand and zero notifications 🌴🌊 Take me back already. #travel #beachlife #maldives',
+      likes:2310, liked:false, saved:false, created: now - 9*H,
+      comments:[
+        { user:'pixora.ayesha', text:'Adding this to my bucket list RIGHT NOW 😭', t: now - 8*H },
+        { user:'whiskers.daily', text:'Too much water for my liking 🙀', t: now - 7*H },
+        { user:'ali.vibes', text:'Unreal colors! What camera?', t: now - 6*H }
+      ]},
+    { id:'p4', user:'zara.eats', img:full('food'), thumb:thumb('food'), location:'Karachi',
+      caption:'Rainbow in a bowl 🥗🥑 Quinoa, avocado, roasted chickpeas & a lemon tahini drizzle. Recipe in my highlights! #healthyfood #foodie',
+      likes:945, liked:false, saved:false, created: now - 22*H,
+      comments:[
+        { user:'fatima.clicks', text:'Too pretty to eat 😍', t: now - 20*H },
+        { user:'hamza.wanders', text:'Recipe please!! 🙏', t: now - 18*H }
+      ]},
+    { id:'p5', user:'whiskers.daily', img:full('cat'), thumb:thumb('cat'), location:'Under the blanket',
+      caption:'Professional napper. Part-time judge of humans. 😼💤 Treats accepted as payment. #catsofpixora #caturday',
+      likes:5120, liked:false, saved:false, created: now - 30*H,
+      comments:[
+        { user:'pixora.ayesha', text:'Those eyes!!! I would give you all the treats 🥺', t: now - 28*H },
+        { user:'zara.eats', text:'The judgement is real 😂', t: now - 27*H },
+        { user:'ali.vibes', text:'CEO of naps 🏆', t: now - 25*H }
+      ]},
+    { id:'p6', user:'hamza.wanders', img:full('mountain'), thumb:thumb('mountain'), location:'Hunza Valley',
+      caption:'Chasing sunsets above the clouds ⛰️🌄 Some views are worth every single step. #mountains #wanderlust #hunza',
+      likes:3487, liked:false, saved:false, created: now - 48*H,
+      comments:[
+        { user:'fatima.clicks', text:'This is a wallpaper, not a photo 🤯', t: now - 46*H },
+        { user:'ali.vibes', text:'Next trip, I’m coming with you!', t: now - 40*H }
+      ]}
+  ];
+};
+
+/* ================= STATE + STORAGE ================= */
+const KEY = 'pixora_state_v1';
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) { state = null; }
+if (!state || !Array.isArray(state.posts)) {
+  state = { posts: seedPosts(), dark: window.matchMedia?.('(prefers-color-scheme: dark)').matches || false,
+            seen: [], following: ['ali.vibes','fatima.clicks'], activitySeen:false };
+}
+state.seen ||= []; state.following ||= [];
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+  catch (e) { toast('⚠️ Storage full — delete an old upload to save more'); return false; }
+}
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,'')+'k' : String(n);
+const full_n = n => n.toLocaleString('en-US');
+const ago = t => {
+  const s = Math.max(1, Math.floor((Date.now()-t)/1000));
+  if (s < 60) return 'just now';
+  const m = Math.floor(s/60); if (m < 60) return m+'m';
+  const h = Math.floor(m/60); if (h < 24) return h+'h';
+  const d = Math.floor(h/24); if (d < 7) return d+'d';
+  return Math.floor(d/7)+'w';
+};
+const agoLong = t => {
+  const a = ago(t); if (a === 'just now') return 'Just now';
+  const n = parseInt(a), u = a.replace(/\d+/,'');
+  const w = {m:'minute',h:'hour',d:'day',w:'week'}[u];
+  return `${n} ${w}${n>1?'s':''} ago`;
+};
+const user = u => USERS[u] || { name:u, av:avatar('girl') };
+const richText = s => esc(s).replace(/(#[\wÀ-￿]+)/g,'<span class="tag">$1</span>').replace(/(@[\w.]+)/g,'<span class="tag">$1</span>');
+const verifiedSvg = `<svg class="verified" viewBox="0 0 24 24"><path fill="url(#gradStroke)" d="M12 1.5l2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3.1L2.6 15.8l1-3.1-1-3.1L5.2 7.7l1-3.1 3.2.2z"/><path d="m8 12.2 2.6 2.6L16.2 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const icon = (id, cls='ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const postById = id => state.posts.find(p => p.id === id);
+const postLink = id => location.href.split('#')[0] + '#post-' + id;
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function onImgLoad(img) {
+  const done = () => { img.classList.add('loaded'); img.parentElement?.classList.add('ready'); };
+  if (img.complete && img.naturalWidth) done(); else { img.onload = done; img.onerror = done; }
+}
+
+/* ================= THEME ================= */
+function applyTheme() {
+  document.body.classList.toggle('dark', !!state.dark);
+  document.querySelector('meta[name=theme-color]').content = state.dark ? '#0a0a0f' : '#ffffff';
+}
+$('#themeBtn').addEventListener('click', () => {
+  state.dark = !state.dark; applyTheme(); save();
+  toast(state.dark ? '🌙 Dark mode on' : '☀️ Light mode on');
+});
+
+/* ================= STORIES ================= */
+function renderStories() {
+  const me = user(ME);
+  let html = `<div class="story add" data-action="upload"><div class="ring"><img src="${me.av}" alt=""><span class="plus">+</span></div><span>Your story</span></div>`;
+  STORIES.forEach((s, i) => {
+    html += `<div class="story ${state.seen.includes(s.user) ? 'seen':''}" data-story="${i}">
+      <div class="ring"><img src="${user(s.user).av}" alt="" loading="lazy"></div><span>${esc(s.user)}</span></div>`;
+  });
+  $('#stories').innerHTML = html;
+}
+
+const SV_DUR = 5000;
+let svIdx = 0, svStart = 0, svElapsed = 0, svRaf = 0, svPaused = false;
+function openStory(i) {
+  svIdx = i; $('#sv').classList.add('open'); document.body.style.overflow = 'hidden';
+  $('#svBars').innerHTML = STORIES.map(() => '<div class="sv-bar"><i></i></div>').join('');
+  showStory();
+}
+function showStory() {
+  const s = STORIES[svIdx], u = user(s.user);
+  const img = $('#svImg'); img.src = story(s.img);
+  $('#svBlur').style.backgroundImage = `url("${thumb(s.img)}")`;
+  $('#svAv').src = u.av; $('#svUser').textContent = s.user; $('#svTime').textContent = s.t;
+  $('#svText').textContent = s.text; $('#svReply').value = '';
+  $('#svLike').classList.remove('liked');
+  [...$('#svBars').children].forEach((b, j) => b.firstElementChild.style.width = j < svIdx ? '100%' : '0%');
+  if (!state.seen.includes(s.user)) { state.seen.push(s.user); save(); }
+  svElapsed = 0; svPaused = false; svStart = performance.now();
+  cancelAnimationFrame(svRaf); svRaf = requestAnimationFrame(svTick);
+}
+function svTick(now) {
+  if (!svPaused) {
+    const p = Math.min(1, (svElapsed + now - svStart) / SV_DUR);
+    const bar = $('#svBars').children[svIdx]?.firstElementChild; if (bar) bar.style.width = (p*100)+'%';
+    if (p >= 1) return svNext();
+  }
+  svRaf = requestAnimationFrame(svTick);
+}
+function svPause(v) {
+  if (v === svPaused) return;
+  if (v) svElapsed += performance.now() - svStart; else svStart = performance.now();
+  svPaused = v;
+}
+function svNext() { if (svIdx < STORIES.length - 1) { svIdx++; showStory(); } else closeStory(); }
+function svPrev() { if (svIdx > 0) { svIdx--; } showStory(); }
+function closeStory() {
+  cancelAnimationFrame(svRaf); $('#sv').classList.remove('open'); document.body.style.overflow = '';
+  renderStories();
+}
+$('#sv').addEventListener('click', e => {
+  const a = e.target.closest('[data-sv]')?.dataset.sv; if (!a) return;
+  if (a === 'next') svNext(); else if (a === 'prev') svPrev(); else if (a === 'close') closeStory();
+  else if (a === 'pause') { svPause(!svPaused); toast(svPaused ? '⏸ Paused' : '▶️ Playing'); }
+  else if (a === 'like') { const b = $('#svLike'); b.classList.toggle('liked'); if (b.classList.contains('liked')) toast('❤️ Liked ' + STORIES[svIdx].user + "'s story"); }
+});
+let holdTimer;
+$('#svCard').addEventListener('pointerdown', e => { if (e.target.closest('.sv-tap')) holdTimer = setTimeout(() => svPause(true), 180); });
+$('#svCard').addEventListener('pointerup', e => {
+  clearTimeout(holdTimer);
+  if (svPaused && e.target.closest('.sv-tap')) { e.stopPropagation(); svPause(false); }
+});
+$('#svReply').addEventListener('focus', () => svPause(true));
+$('#svReply').addEventListener('blur', () => svPause(false));
+$('#svForm').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('#svReply').value.trim(); if (!v) return;
+  $('#svReply').value = ''; $('#svReply').blur(); toast('✉️ Reply sent to ' + STORIES[svIdx].user);
+});
+
+/* ================= FEED ================= */
+function commentHTML(c, isNew) {
+  return `<li class="comment${isNew?' new':''}"><b data-user="${esc(c.user)}">${esc(c.user)}</b>${richText(c.text)}</li>`;
+}
+function postHTML(p) {
+  const u = user(p.user), mine = p.user === ME;
+  const long = p.caption.length > 110;
+  const cap = long ? `${richText(p.caption.slice(0,110))}<span class="rest" hidden>${richText(p.caption.slice(110))}</span><span class="more-link" data-action="more-cap">… more</span>` : richText(p.caption);
+  const shown = p.comments.length > 3 && !p._expanded ? p.comments.slice(-2) : p.comments;
+  const following = state.following.includes(p.user);
+  return `<article class="post" id="post-${p.id}" data-id="${p.id}">
+    <div class="post-head">
+      <div class="av-ring"><img src="${u.av}" alt="" loading="lazy"></div>
+      <div class="who"><b>${esc(p.user)}${u.verified ? verifiedSvg : ''}</b><small>${p.location ? esc(p.location) : esc(u.name)}</small></div>
+      ${mine ? '' : `<button class="follow-pill ${following?'on':''}" data-action="follow">${following?'Following':'Follow'}</button>`}
+      <button class="icon-btn" data-action="menu" aria-label="More">${icon('i-more')}</button>
+    </div>
+    <div class="media" data-action="dbl">
+      <img src="${p.img}" alt="${esc(p.caption.slice(0,60))}" loading="lazy" decoding="async">
+      <svg class="burst" viewBox="0 0 24 24"><use href="#i-heart" fill="url(#gradStroke)" stroke="#fff" stroke-width=".6"/></svg>
+    </div>
+    <div class="actions">
+      <button class="act like ${p.liked?'on':''}" data-action="like" aria-label="Like">${icon('i-heart')}<span class="lc">${fmt(p.likes)}</span></button>
+      <button class="act" data-action="focus-comment" aria-label="Comment">${icon('i-comment')}<span class="cc">${p.comments.length}</span></button>
+      <button class="act" data-action="share" aria-label="Share">${icon('i-send')}</button>
+      <button class="act save ${p.saved?'on':''}" data-action="save" aria-label="Save">${icon('i-save')}</button>
+    </div>
+    <div class="likes"><span class="num">${full_n(p.likes)}</span> likes</div>
+    <div class="caption"><b data-user="${esc(p.user)}">${esc(p.user)}</b>${cap}</div>
+    ${p.comments.length > 3 && !p._expanded ? `<span class="view-all" data-action="all-comments">View all ${p.comments.length} comments</span>` : ''}
+    <ul class="comments">${shown.map(c => commentHTML(c)).join('')}</ul>
+    <div class="time">${agoLong(p.created)}</div>
+    <form class="cform" data-action="comment">
+      <img src="${user(ME).av}" alt="">
+      <input name="c" placeholder="Add a comment…" maxlength="300" autocomplete="off">
+      <span class="emoji" role="button" data-action="emoji" title="Add emoji">😊</span>
+      <button type="submit">Post</button>
+    </form>
+  </article>`;
+}
+function renderFeed() {
+  const feed = $('#feed');
+  feed.innerHTML = state.posts.map(postHTML).join('');
+  feed.querySelectorAll('.media img').forEach(onImgLoad);
+}
+
+function toggleLike(p, card, forceOn) {
+  if (forceOn && p.liked) { /* double-tap on liked post just replays burst */ }
+  else { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; }
+  const btn = card.querySelector('.act.like');
+  btn.classList.toggle('on', p.liked);
+  btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+  btn.querySelector('.lc').textContent = fmt(p.likes);
+  const num = card.querySelector('.likes .num');
+  num.textContent = full_n(p.likes); num.classList.remove('tick'); void num.offsetWidth; num.classList.add('tick');
+  save();
+}
+function burst(card) {
+  const b = card.querySelector('.burst'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+}
+
+/* ================= SHEETS ================= */
+function openSheet(html) {
+  $('#sheetBody').innerHTML = html;
+  $('#sheet').classList.add('open'); $('#backdrop').classList.add('open');
+}
+function closeAll() {
+  $('#sheet').classList.remove('open'); $('#uploadModal').classList.remove('open'); $('#backdrop').classList.remove('open');
+}
+$('#backdrop').addEventListener('click', closeAll);
+
+function openShare(p) {
+  const link = postLink(p.id);
+  openSheet(`<h3>Share</h3>
+    <div class="share-preview"><img src="${p.thumb || p.img}" alt=""><div><b>${esc(p.user)}</b><small>${esc(p.caption)}</small></div></div>
+    <div class="share-row">
+      <button class="share-opt" data-share="wa" data-id="${p.id}"><span class="bubble b-wa">${icon('i-wa')}</span>WhatsApp</button>
+      <button class="share-opt" data-share="ig" data-id="${p.id}"><span class="bubble b-ig">${icon('i-ig')}</span>Instagram</button>
+      <button class="share-opt" data-share="copy" data-id="${p.id}"><span class="bubble b-link">${icon('i-link')}</span>Copy link</button>
+      <button class="share-opt" data-share="more" data-id="${p.id}"><span class="bubble b-more">${icon('i-dots')}</span>More</button>
+    </div>
+    <div class="link-box"><input readonly value="${esc(link)}" id="shareLink"><button data-share="copy" data-id="${p.id}">Copy</button></div>`);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+    ta.remove(); return ok;
+  }
+}
+$('#sheet').addEventListener('click', async e => {
+  const s = e.target.closest('[data-share]');
+  if (s) {
+    const p = postById(s.dataset.id), link = postLink(p.id);
+    const text = `Check out this post by @${p.user} on Pixora ✨ ${link}`;
+    if (s.dataset.share === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); closeAll(); }
+    else if (s.dataset.share === 'ig') { await copyText(link); toast('🔗 Link copied — paste it in your Instagram story'); window.open('https://www.instagram.com/', '_blank', 'noopener'); closeAll(); }
+    else if (s.dataset.share === 'copy') { const ok = await copyText(link); toast(ok ? '✅ Link copied to clipboard' : 'Copy failed — select the link manually'); if (ok) closeAll(); }
+    else if (s.dataset.share === 'more') {
+      if (navigator.share) { try { await navigator.share({ title:'Pixora', text, url:link }); closeAll(); } catch(_){} }
+      else toast('Native sharing not supported on this device');
+    }
+    return;
+  }
+  const m = e.target.closest('[data-menu]');
+  if (m) {
+    const id = m.dataset.id, act = m.dataset.menu;
+    if (act === 'delete') {
+      state.posts = state.posts.filter(p => p.id !== id); save();
+      const card = document.getElementById('post-' + id);
+      if (card) { card.style.transition='all .35s'; card.style.opacity='0'; card.style.transform='scale(.95)'; setTimeout(renderAll, 350); }
+      toast('🗑️ Post deleted');
+    } else if (act === 'copy') { await copyText(postLink(id)); toast('✅ Link copied'); }
+    else if (act === 'share') { openShare(postById(id)); return; }
+    else if (act === 'fav') toast('⭐ Added to favorites');
+    else if (act === 'hide') {
+      const card = document.getElementById('post-' + id);
+      if (card) { card.style.transition='all .35s'; card.style.opacity='0'; setTimeout(() => card.remove(), 350); }
+      toast("🙈 Got it — you won't see this post");
+    }
+    closeAll();
+  }
+});
+
+function openMenu(p) {
+  const mine = p.user === ME;
+  openSheet(`<div class="menu-list">
+    ${mine ? `<button class="danger" data-menu="delete" data-id="${p.id}">Delete post</button>` : `<button class="danger" data-menu="hide" data-id="${p.id}">Not interested</button>`}
+    <button data-menu="fav" data-id="${p.id}">Add to favorites</button>
+    <button data-menu="share" data-id="${p.id}">Share to…</button>
+    <button data-menu="copy" data-id="${p.id}">Copy link</button>
+    <button data-menu="cancel">Cancel</button></div>`);
+}
+function openActivity() {
+  state.activitySeen = true; save(); $('#actDot').style.display = 'none';
+  const items = [
+    ['ali.vibes', 'liked your photo.', '12m', thumb('girl')],
+    ['fatima.clicks', 'commented: “Obsessed with this lighting!! 📸”', '1h', thumb('girl')],
+    ['hamza.wanders', 'started following you.', '3h', null],
+    ['zara.eats', 'mentioned you in a comment.', '5h', thumb('food')],
+    ['whiskers.daily', 'and 248 others liked your post.', '1d', thumb('girl')]
+  ];
+  openSheet(`<h3>Activity</h3>` + items.map(([u, txt, t, img]) => `
+    <div class="act-item"><img class="a" src="${user(u).av}" alt=""><p><b>${u}</b> ${esc(txt)} <small>${t}</small></p>
+    ${img ? `<img class="t" src="${img}" alt="">` : `<button class="follow-pill ${state.following.includes(u)?'on':''}" data-follow-u="${u}">${state.following.includes(u)?'Following':'Follow back'}</button>`}</div>`).join(''));
+}
+$('#sheet').addEventListener('click', e => {
+  const f = e.target.closest('[data-follow-u]'); if (!f) return;
+  toggleFollow(f.dataset.followU);
+  const on = state.following.includes(f.dataset.followU);
+  f.classList.toggle('on', on); f.textContent = on ? 'Following' : 'Follow back';
+});
+function toggleFollow(u) {
+  const i = state.following.indexOf(u);
+  if (i >= 0) state.following.splice(i, 1); else { state.following.push(u); toast('✨ You are now following ' + u); }
+  save();
+  document.querySelectorAll('.post').forEach(card => {
+    const p = postById(card.dataset.id); if (p?.user !== u) return;
+    const b = card.querySelector('.follow-pill'); if (!b) return;
+    const on = state.following.includes(u); b.classList.toggle('on', on); b.textContent = on ? 'Following' : 'Follow';
+  });
+}
+
+/* ================= GLOBAL CLICK DELEGATION ================= */
+let lastTap = { id:null, t:0 };
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { go(nav.dataset.nav); return; }
+
+  const st = e.target.closest('[data-story]');
+  if (st) { openStory(+st.dataset.story); return; }
+
+  const g = e.target.closest('[data-goto]');
+  if (g) { go('home'); jumpTo(g.dataset.goto); return; }
+
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  const a = el.dataset.action;
+  const card = el.closest('.post'), p = card && postById(card.dataset.id);
+
+  switch (a) {
+    case 'upload': openUpload(); break;
+    case 'close-upload': closeAll(); break;
+    case 'activity': openActivity(); break;
+    case 'reels': toast('🎬 Reels are coming soon to Pixora'); break;
+    case 'like': toggleLike(p, card); break;
+    case 'dbl': {
+      const now = Date.now();
+      if (lastTap.id === p.id && now - lastTap.t < 320) { burst(card); if (!p.liked) toggleLike(p, card); lastTap = {id:null,t:0}; }
+      else lastTap = { id:p.id, t:now };
+      break;
+    }
+    case 'save':
+      p.saved = !p.saved; el.classList.toggle('on', p.saved);
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      toast(p.saved ? '🔖 Saved to your collection' : 'Removed from saved'); save(); break;
+    case 'share': openShare(p); break;
+    case 'menu': openMenu(p); break;
+    case 'follow': toggleFollow(p.user); break;
+    case 'focus-comment': card.querySelector('.cform input').focus(); break;
+    case 'more-cap': el.previousElementSibling.hidden = false; el.remove(); break;
+    case 'all-comments':
+      p._expanded = true;
+      card.querySelector('.comments').innerHTML = p.comments.map(c => commentHTML(c)).join(''); el.remove(); break;
+    case 'emoji': {
+      const inp = card.querySelector('.cform input'); const em = ['😍','🔥','❤️','👏','✨','😂'];
+      inp.value += em[Math.floor(Math.random()*em.length)]; inp.dispatchEvent(new Event('input', {bubbles:true})); inp.focus(); break;
+    }
+  }
+});
+document.addEventListener('dblclick', e => { if (e.target.closest('.media')) e.preventDefault(); });
+
+/* Comments */
+document.addEventListener('input', e => {
+  const f = e.target.closest('.cform'); if (f) f.classList.toggle('ready', !!e.target.value.trim());
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('.cform'); if (!f) return;
+  e.preventDefault();
+  const card = f.closest('.post'), p = postById(card.dataset.id), inp = f.querySelector('input');
+  const text = inp.value.trim(); if (!text) return;
+  const c = { user:ME, text, t:Date.now() };
+  p.comments.push(c); save();
+  card.querySelector('.comments').insertAdjacentHTML('beforeend', commentHTML(c, true));
+  card.querySelector('.cc').textContent = p.comments.length;
+  inp.value = ''; f.classList.remove('ready');
+});
+
+/* ================= UPLOAD ================= */
+let upData = null;
+const fileInput = $('#fileInput'), drop = $('#drop');
+function resetUpload() {
+  upData = null; fileInput.value = '';
+  $('#upCaption').value = ''; $('#upLocation').value = ''; $('#capCount').textContent = '0';
+  drop.querySelectorAll('img,.change').forEach(n => n.remove());
+  $('#postBtn').disabled = true;
+}
+function openUpload() {
+  closeAll(); resetUpload();
+  $('#upAv').src = user(ME).av; $('#upName').textContent = ME;
+  $('#uploadModal').classList.add('open'); $('#backdrop').classList.add('open');
+}
+drop.addEventListener('click', () => fileInput.click());
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+$('#upCaption').addEventListener('input', e => $('#capCount').textContent = e.target.value.length.toLocaleString());
+
+// Compress & center-crop to 4:5 so photos stay small enough for localStorage
+function compress(file, maxW = 1080, q = 0.82) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onerror = rej;
+    reader.onload = () => {
+      const im = new Image();
+      im.onerror = rej;
+      im.onload = () => {
+        const ratio = 4/5; let sw = im.width, sh = im.height, sx = 0, sy = 0;
+        if (sw/sh > ratio) { sw = sh*ratio; sx = (im.width - sw)/2; } else { sh = sw/ratio; sy = (im.height - sh)/2; }
+        const w = Math.min(maxW, sw), h = w/ratio;
+        const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+        const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        res({ full: c.toDataURL('image/jpeg', q), make: (mw, mq) => {
+          const c2 = document.createElement('canvas'); c2.width = mw; c2.height = Math.round(mw/ratio);
+          c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); return c2.toDataURL('image/jpeg', mq);
+        }});
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function handleFile(file) {
+  if (!file.type.startsWith('image/')) { toast('Please choose an image file'); return; }
+  try {
+    upData = await compress(file);
+    drop.querySelectorAll('img,.change').forEach(n => n.remove());
+    drop.insertAdjacentHTML('beforeend', `<img src="${upData.full}" alt="Preview"><span class="change">Change photo</span>`);
+    $('#postBtn').disabled = false; $('#upCaption').focus();
+  } catch (e) { toast('Could not read that image'); }
+}
+$('#postBtn').addEventListener('click', () => {
+  if (!upData) return;
+  const post = {
+    id: 'u' + Date.now().toString(36), user: ME, img: upData.full, thumb: null,
+    location: $('#upLocation').value.trim(), caption: $('#upCaption').value.trim() || '✨',
+    likes: 0, liked: false, saved: false, created: Date.now(), comments: []
+  };
+  state.posts.unshift(post);
+  if (!save()) { // retry with a lighter image
+    post.img = upData.make(720, 0.65);
+    if (!save()) { state.posts.shift(); return; }
+  }
+  closeAll(); go('home'); renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => document.getElementById('post-' + post.id)?.classList.add('flash'), 300);
+  toast('🎉 Your post is live!');
+});
+
+/* ================= PROFILE ================= */
+let profileTab = 'grid';
+function gridItem(p) {
+  return `<div class="g-item" data-goto="${p.id}"><img src="${p.thumb || p.img}" alt="" loading="lazy">
+    <div class="g-over"><span>${icon('i-heart')}${fmt(p.likes)}</span><span>${icon('i-comment')}${p.comments.length}</span></div></div>`;
+}
+function renderProfile() {
+  const me = user(ME);
+  const mine = state.posts.filter(p => p.user === ME);
+  const others = state.posts.filter(p => p.user !== ME);
+  const gridPosts = [...mine, ...others];   // profile showcase: own posts first, then reposts
+  const list = profileTab === 'grid' ? gridPosts : state.posts.filter(p => p.saved);
+  const hls = [['Travel','beach'],['Food','food'],['Mochi','cat'],['Hikes','mountain'],['Friends','boy']];
+  $('#profile').innerHTML = `
+    <div class="p-top">
+      <div class="p-av" data-action="upload" title="Add story"><img src="${me.av}" alt=""></div>
+      <div class="p-stats">
+        <div><b>${gridPosts.length}</b><span>Posts</span></div>
+        <div><b>1.2k</b><span>Followers</span></div>
+        <div><b>340</b><span>Following</span></div>
+      </div>
+    </div>
+    <div class="p-name">${esc(me.name)} ${verifiedSvg}</div>
+    <div class="p-handle">@${ME} · Digital creator</div>
+    <div class="p-bio">📸 Capturing little moments, big feelings
+☕ Chai lover · 🌍 Lahore → everywhere
+✨ Living life one pixel at a time</div>
+    <a class="p-link" href="#" onclick="return false">${icon('i-link','ico')} pixora.app/ayesha</a>
+    <div class="p-btns">
+      <button class="primary" data-action="upload">New post</button>
+      <button id="shareProfile">Share profile</button>
+    </div>
+    <div class="highlights">${hls.map(([n,k]) => `<div class="hl" data-story="${STORIES.findIndex(s=>s.img===k)}"><div><img src="${avatar(k)}" alt=""></div>${n}</div>`).join('')}</div>
+    <div class="tabs">
+      <button class="tab ${profileTab==='grid'?'active':''}" data-tab="grid" aria-label="Posts">${icon('i-grid')}</button>
+      <button class="tab ${profileTab==='saved'?'active':''}" data-tab="saved" aria-label="Saved">${icon('i-save')}</button>
+      <button class="tab" data-tab="tagged" aria-label="Tagged">${icon('i-tag')}</button>
+    </div>
+    <div class="grid">${list.length ? list.map(gridItem).join('') :
+      `<div class="empty">${icon('i-save')}<h4>${profileTab==='saved'?'Nothing saved yet':'No posts yet'}</h4><p>${profileTab==='saved'?'Tap the bookmark on any post to save it here.':'Share your first photo!'}</p></div>`}</div>`;
+}
+$('#profile').addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) {
+    if (t.dataset.tab === 'tagged') { toast('No tagged photos yet'); return; }
+    profileTab = t.dataset.tab; renderProfile(); return;
+  }
+  if (e.target.closest('#shareProfile')) {
+    const ok = await copyText(location.href.split('#')[0] + '#profile'); toast(ok ? '✅ Profile link copied' : 'Copy failed');
+  }
+});
+
+/* ================= EXPLORE ================= */
+let exFilter = 'All';
+function renderExplore() {
+  const chips = ['All','Travel','Food','Pets','Portraits','Nature'];
+  $('#chips').innerHTML = chips.map(c => `<button class="chip ${c===exFilter?'on':''}" data-chip="${c}">${c}</button>`).join('');
+  const map = { Travel:['beach','travel','maldives'], Food:['food','bowl','foodie'], Pets:['cat','caturday'], Portraits:['portrait','smile','style'], Nature:['mountain','sunset','beach','wanderlust'] };
+  const q = $('#searchInput').value.trim().toLowerCase();
+  const list = state.posts.filter(p => {
+    const hay = (p.caption + ' ' + p.user + ' ' + (p.location||'')).toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (exFilter !== 'All' && !map[exFilter].some(k => hay.includes(k))) return false;
+    return true;
+  });
+  $('#exploreGrid').innerHTML = list.length ? list.map(gridItem).join('') :
+    `<div class="empty">${icon('i-search')}<h4>No results</h4><p>Try a different search or tag.</p></div>`;
+}
+$('#chips').addEventListener('click', e => { const c = e.target.closest('[data-chip]'); if (c) { exFilter = c.dataset.chip; renderExplore(); } });
+$('#searchInput').addEventListener('input', renderExplore);
+
+/* ================= ROUTING ================= */
+let current = 'home';
+function go(view) {
+  current = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  document.querySelectorAll('.nav-btn[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
+  if (view === 'profile') renderProfile();
+  if (view === 'explore') renderExplore();
+  window.scrollTo({ top: 0 });
+}
+function jumpTo(id) {
+  const el = document.getElementById('post-' + id); if (!el) return;
+  setTimeout(() => {
+    const y = el.getBoundingClientRect().top + scrollY - 72;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }, 60);
+}
+function renderAll() { renderStories(); renderFeed(); if (current === 'profile') renderProfile(); if (current === 'explore') renderExplore(); }
+
+/* Keyboard */
+document.addEventListener('keydown', e => {
+  if ($('#sv').classList.contains('open') && document.activeElement !== $('#svReply')) {
+    if (e.key === 'Escape') closeStory(); else if (e.key === 'ArrowRight') svNext(); else if (e.key === 'ArrowLeft') svPrev();
+    return;
+  }
+  if (e.key === 'Escape') closeAll();
+});
+
+/* ================= INIT ================= */
+applyTheme();
+$('#navAv').src = user(ME).av;
+if (state.activitySeen) $('#actDot').style.display = 'none';
+renderAll();
+save();
+const h = location.hash;
+if (h.startsWith('#post-')) jumpTo(h.slice(6));
+else if (h === '#profile') go('profile');
+setInterval(() => document.querySelectorAll('.post').forEach(card => { // keep timestamps fresh
+  const p = postById(card.dataset.id); if (p) card.querySelector('.time').textContent = agoLong(p.created);
+}), 60000);
+})();
+</script>
+</body>
+</html>
