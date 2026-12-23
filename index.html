@@ -7,7 +7,7 @@
 <meta name="description" content="Hair, makeup, skin and nail services. Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --rose:#8e3b56; --plum:#5a2a3a; --gold:#b8865b; --gold-dk:#9c6b45;
@@ -27,7 +27,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 nav ul{display:flex;gap:28px;list-style:none;font-size:14px;letter-spacing:2px;font-weight:600}
 nav ul a{text-decoration:none}
 nav ul a:hover{color:var(--rose)}
-@media (max-width:640px){nav ul li:not(:last-child){display:none}}
+@media (max-width:880px){nav ul li:not(:last-child){display:none}}
 
 /* Buttons */
 .btn{display:inline-block;background:var(--rose);color:var(--cream);text-decoration:none;padding:16px 44px;border-radius:60px;font-size:15px;letter-spacing:4px;font-weight:600;box-shadow:0 10px 30px rgba(142,59,86,.3);transition:transform .2s,box-shadow .2s}
@@ -68,6 +68,38 @@ section{padding:90px 0}
 .rate-col div:last-child{border-bottom:0}
 .rate-col div span:last-child{font-weight:600;white-space:nowrap}
 .rates-note{text-align:center;margin-top:22px;font-size:13px;color:var(--muted)}
+
+/* Skincare quiz */
+.hero-quiz{display:inline-block;margin-top:26px;font-size:15px;font-weight:600;color:var(--plum);text-underline-offset:5px}
+#quiz{padding-top:0}
+.quiz{max-width:720px;margin:0 auto;background:#fff;border:1px solid rgba(184,134,91,.35);border-radius:18px;padding:32px;box-shadow:0 20px 50px rgba(90,42,58,.08);scroll-margin-top:84px}
+.quiz button{font:inherit;color:inherit;cursor:pointer}
+.quiz button:focus-visible,.quiz a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.quiz-lang{border:1px solid rgba(184,134,91,.5);background:none;border-radius:20px;padding:6px 16px;min-height:40px}
+.quiz-bar{height:5px;border-radius:5px;background:var(--blush);margin:16px 0 28px;overflow:hidden}
+.quiz-bar i{display:block;height:100%;background:var(--rose);transition:width .25s}
+.quiz h3{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.25;color:var(--rose);margin-bottom:20px;outline:none}
+.quiz h4{font-size:16px;color:var(--plum);margin-bottom:10px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quiz .quiz-opts button{text-align:start;background:var(--cream);border:1px solid rgba(184,134,91,.4);border-radius:12px;padding:15px 18px;font-size:15px}
+.quiz .quiz-opts button:hover{border-color:var(--rose)}
+.quiz .quiz-opts button[aria-pressed=true]{background:var(--blush);border-color:var(--rose);font-weight:600}
+.quiz .quiz-link{background:none;border:0;padding:10px 0;font-size:14px;font-weight:600;color:var(--rose);text-decoration:underline;text-underline-offset:4px}
+.quiz-back{margin-top:16px}
+.quiz-routine{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.quiz ol,.quiz ul{padding-inline-start:20px;font-size:14px}
+.quiz li{margin-bottom:9px}
+.quiz-tips{margin-top:20px}
+.quiz-service{background:var(--blush);border-radius:12px;padding:20px 22px;margin:20px 0;font-size:14px}
+.quiz-service b{display:block;font-size:17px;color:var(--rose)}
+.quiz-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.quiz-actions .btn{padding:14px 30px;letter-spacing:2px;font-size:14px}
+.quiz-care{margin-top:20px;font-size:13px;color:var(--muted)}
+.quiz[dir=rtl],.quiz[dir=rtl] h3{font-family:'Noto Nastaliq Urdu','Montserrat',serif;line-height:2.2}
+.quiz[dir=rtl] h3{font-size:24px}
+.quiz[dir=rtl] .btn{letter-spacing:0}
+@media (max-width:560px){.quiz{padding:24px 20px}.quiz-opts,.quiz-routine{grid-template-columns:1fr}}
 
 /* Booking */
 #booking{background:linear-gradient(180deg,var(--blush),var(--cream))}
@@ -131,6 +163,7 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
     <ul>
       <li><a href="#services">SERVICES</a></li>
       <li><a href="#rates">RATES</a></li>
+      <li><a href="#quiz">SKIN QUIZ</a></li>
       <li><a href="#hours">HOURS</a></li>
       <li><a href="assistant.html">AI ASSISTANT</a></li>
       <li><a href="#booking">BOOK NOW</a></li>
@@ -147,6 +180,7 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
     <div class="divider"><i></i><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" fill="#b8865b"/></svg><i></i></div>
     <p>Celebrate beauty with us</p>
     <a class="btn" href="#booking">BOOK YOUR APPOINTMENT</a>
+    <div><a class="hero-quiz" href="#quiz">Not sure what your skin needs? Take the quiz</a></div>
   </div>
 </header>
 
@@ -181,7 +215,7 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
       </div>
       <div class="rate-col">
         <h3>Skin</h3>
-        <div><span>Facial</span><span>from Rs 2,500</span></div>
+        <div><span>Facial</span><span id="price-facial">from Rs 2,500</span></div>
         <div><span>Threading (eyebrows)</span><span>Rs 300</span></div>
         <div><span>Full arms waxing</span><span>Rs 1,200</span></div>
       </div>
@@ -193,6 +227,13 @@ footer .logo{color:var(--cream);display:block;margin-bottom:6px}
       </div>
     </div>
     <p class="rates-note">Final price may vary with hair length and products. Our staff will confirm at the salon.</p>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="wrap">
+    <div class="title"><small>SKINCARE QUIZ</small><h2>Find Your Routine</h2></div>
+    <div class="quiz" id="quiz-box"><noscript>Please turn on JavaScript to take the quiz.</noscript></div>
   </div>
 </section>
 
@@ -308,6 +349,124 @@ const SETTINGS = {
     el.querySelector('a').href = 'https://wa.me/' + SETTINGS.WHATSAPP.replace(/\D/g, ''); el.hidden = false;
   }
   document.getElementById('yr').textContent = new Date().getFullYear();
+})();
+
+/* Skincare quiz: runs only in the browser, answers are not saved or sent anywhere.
+   Every text is [English, Urdu]. The facial price comes from the rates list above. */
+(function () {
+  const QUESTIONS = [
+    { id: 'type', q: ['How does your skin feel by midday?', 'دوپہر تک آپ کی جلد کیسی محسوس ہوتی ہے؟'], o: {
+      oily: ['Oily and shiny', 'چکنی اور چمکدار'], dry: ['Dry or tight', 'خشک یا کھنچی ہوئی'],
+      combo: ['Oily only on forehead and nose', 'صرف ماتھا اور ناک چکنے'], normal: ['Comfortable', 'نارمل'] } },
+    { id: 'concern', q: ['What would you most like to improve?', 'آپ سب سے زیادہ کیا بہتر کرنا چاہیں گے؟'], o: {
+      acne: ['Pimples', 'دانے'], dull: ['Dull skin', 'بے رونق جلد'],
+      spots: ['Dark spots', 'داغ دھبے'], dry: ['Dryness', 'خشکی'],
+      lines: ['Fine lines', 'باریک لکیریں'], none: ['Just keep it healthy', 'بس جلد صحت مند رہے'] } },
+    { id: 'sensitive', q: ['Do new products sting or make your skin red?', 'کیا نئی پروڈکٹس سے جلن یا سرخی ہوتی ہے؟'], o: {
+      yes: ['Often', 'اکثر'], some: ['Sometimes', 'کبھی کبھی'], no: ['Rarely or never', 'شاذ و نادر یا کبھی نہیں'] } },
+    { id: 'age', q: ['What is your age group?', 'آپ کی عمر کیا ہے؟'], o: {
+      teen: ['Under 18', '18 سے کم'], young: ['18 to 29', '18 سے 29'], mid: ['30 to 44', '30 سے 44'], mature: ['45 or over', '45 یا زیادہ'] } },
+    { id: 'sun', q: ['How much time do you spend in the sun each day?', 'آپ روزانہ دھوپ میں کتنا وقت گزارتے ہیں؟'], o: {
+      low: ['Less than 30 minutes', '30 منٹ سے کم'], mid: ['30 minutes to 2 hours', '30 منٹ سے 2 گھنٹے'], high: ['More than 2 hours', '2 گھنٹے سے زیادہ'] } },
+    { id: 'now', q: ['What is your skincare routine now?', 'ابھی آپ کی سکن کیئر روٹین کیا ہے؟'], o: {
+      none: ['Nothing, or just face wash', 'کچھ نہیں، یا صرف فیس واش'], basic: ['Face wash and moisturiser', 'فیس واش اور موئسچرائزر'], full: ['Several products', 'کئی پروڈکٹس'] } }
+  ];
+  const UI = {
+    step: ['Question {n} of 6', 'سوال {n} از 6'], back: ['Back', 'واپس'],
+    title: ['Your skincare routine', 'آپ کی سکن کیئر روٹین'], am: ['Morning', 'صبح'], pm: ['Night', 'رات'],
+    tips: ['Good to know', 'ضروری باتیں'], facial: ['Facial at Luxe Salon', 'لکس سیلون میں فیشل'],
+    book: ['BOOK A FACIAL', 'فیشل بک کریں'], share: ['Send on WhatsApp', 'واٹس ایپ پر بھیجیں'], again: ['Start again', 'دوبارہ شروع کریں'],
+    care: ['This is general advice, not a medical diagnosis. If you are pregnant or breastfeeding, have allergies or a skin condition, or have severe acne or irritation, ask a doctor before trying new products or a facial.',
+      'یہ عام مشورہ ہے، طبی تشخیص نہیں۔ اگر آپ حاملہ ہیں یا بچے کو دودھ پلاتی ہیں، الرجی یا جلد کی کوئی بیماری ہے، یا شدید دانے یا جلن ہے، تو نئی پروڈکٹ یا فیشل سے پہلے ڈاکٹر سے پوچھیں۔']
+  };
+  const CLEANSER = {
+    oily: ['Gentle gel or foaming face wash', 'ہلکا جیل یا جھاگ والا فیس واش'], dry: ['Creamy, fragrance-free face wash', 'کریمی، بغیر خوشبو والا فیس واش'],
+    combo: ['Gentle gel face wash', 'ہلکا جیل فیس واش'], normal: ['Gentle face wash', 'ہلکا فیس واش'] };
+  const MOISTURISER = {
+    oily: ['Light, oil-free gel moisturiser', 'ہلکا، آئل فری جیل موئسچرائزر'], dry: ['Rich cream with ceramides', 'سیرامائیڈ والی گاڑھی کریم'],
+    combo: ['Light lotion, with a little more on dry areas', 'ہلکا لوشن، خشک حصوں پر تھوڑا زیادہ'], normal: ['Light daily moisturiser', 'روزانہ کا ہلکا موئسچرائزر'] };
+  const NIACINAMIDE = ['Low-strength niacinamide serum (up to 5%)', 'ہلکا نیاسینامائیڈ سیرم (5% تک)'];
+  const HYDRATE = ['Hyaluronic acid serum on damp skin', 'نم جلد پر ہائیلورونک ایسڈ سیرم'];
+  const VITC = ['Vitamin C serum', 'وٹامن سی سیرم'];
+  // Serum for each concern, and when to use it
+  const SERUM = {
+    acne: { pm: ['Salicylic acid (up to 2%), 2 to 3 nights a week', 'سیلیسلک ایسڈ (2% تک)، ہفتے میں 2 سے 3 راتیں'] },
+    dull: { am: VITC }, spots: { am: VITC, pm: NIACINAMIDE }, dry: { am: HYDRATE, pm: HYDRATE },
+    lines: { am: VITC, pm: ['Peptide serum', 'پیپٹائیڈ سیرم'] }, none: {}
+  };
+  const GENTLE = { acne: { pm: NIACINAMIDE }, dull: { pm: NIACINAMIDE }, spots: { pm: NIACINAMIDE }, dry: SERUM.dry, lines: { pm: HYDRATE }, none: {} };
+
+  const box = document.getElementById('quiz-box');
+  const price = document.getElementById('price-facial').textContent;
+  let lang = 0, step = 0, answers = {};
+  const t = pair => pair[lang];
+
+  function el(tag, props, ...kids) {
+    const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e;
+  }
+  const list = (tag, items) => el(tag, {}, ...items.map(i => el('li', { textContent: t(i) })));
+
+  function routine(a) {
+    const serum = (a.sensitive !== 'no' || a.age === 'teen' ? GENTLE : SERUM)[a.concern];
+    const am = [CLEANSER[a.type], serum.am, MOISTURISER[a.type],
+      a.sun === 'low' ? ['Sunscreen, SPF 30 or higher', 'سن اسکرین، SPF 30 یا زیادہ'] : ['Sunscreen, SPF 50', 'سن اسکرین، SPF 50']].filter(Boolean);
+    const pm = [CLEANSER[a.type], serum.pm, MOISTURISER[a.type]].filter(Boolean);
+    const tips = [];
+    if (a.now === 'none') tips.push(serum.am || serum.pm
+      ? ['Start with only face wash, moisturiser and sunscreen. Add the serum after two weeks.', 'شروع میں صرف فیس واش، موئسچرائزر اور سن اسکرین استعمال کریں۔ سیرم دو ہفتے بعد شامل کریں۔']
+      : ['Keep it simple. Using these every day matters more than using many products.', 'روٹین سادہ رکھیں۔ زیادہ پروڈکٹس سے بہتر ہے کہ یہی چیزیں روزانہ استعمال ہوں۔']);
+    else tips.push(['Add one new product at a time, about two weeks apart.', 'ایک وقت میں ایک ہی نئی پروڈکٹ شامل کریں، تقریباً دو ہفتے کے وقفے سے۔']);
+    tips.push(['Test each new product on your inner arm for a few days first. Stop if it burns or itches.', 'ہر نئی پروڈکٹ پہلے چند دن بازو کے اندرونی حصے پر آزمائیں۔ جلن یا خارش ہو تو استعمال بند کر دیں۔']);
+    if (a.sensitive !== 'no') tips.push(['Choose fragrance-free products and avoid scrubs.', 'بغیر خوشبو والی پروڈکٹس لیں اور اسکرب سے پرہیز کریں۔']);
+    if (a.sun !== 'low') tips.push(['Reapply sunscreen every two hours while you are outside.', 'باہر ہوں تو ہر دو گھنٹے بعد سن اسکرین دوبارہ لگائیں۔']);
+    const service = a.concern === 'acne'
+      ? ['Tell our staff about your pimples before the facial. If they are painful or inflamed, see a doctor first.', 'فیشل سے پہلے عملے کو اپنے دانوں کے بارے میں بتائیں۔ اگر ان میں درد یا سوزش ہو تو پہلے ڈاکٹر کو دکھائیں۔']
+      : a.sensitive !== 'no'
+      ? ['Tell our staff that your skin is sensitive before the facial starts.', 'فیشل شروع ہونے سے پہلے عملے کو بتائیں کہ آپ کی جلد حساس ہے۔']
+      : ['Tell our staff your skin type and what you want to improve.', 'عملے کو اپنی جلد کی قسم بتائیں اور یہ کہ آپ کیا بہتر کرنا چاہتے ہیں۔'];
+    return { am, pm, tips, service };
+  }
+
+  function render(focus) {
+    box.dir = lang ? 'rtl' : 'ltr'; box.lang = lang ? 'ur' : 'en';
+    const done = step === QUESTIONS.length;
+    const toggle = el('button', { type: 'button', className: 'quiz-lang', textContent: lang ? 'English' : 'اردو', lang: lang ? 'en' : 'ur',
+      onclick() { lang = 1 - lang; render(); box.querySelector('.quiz-lang').focus(); } });
+    const head = el('h3', { tabIndex: -1, textContent: t(done ? UI.title : QUESTIONS[step].q) });
+    const fill = el('i'); fill.style.width = step / QUESTIONS.length * 100 + '%';
+    box.replaceChildren(
+      el('div', { className: 'quiz-top' }, el('span', { textContent: done ? '' : t(UI.step).replace('{n}', step + 1) }), toggle),
+      el('div', { className: 'quiz-bar' }, fill), head);
+    if (done) result(); else question(QUESTIONS[step]);
+    if (focus) { head.focus({ preventScroll: true }); if (box.getBoundingClientRect().top < 64) box.scrollIntoView(); }
+  }
+
+  function question(q) {
+    box.append(el('div', { className: 'quiz-opts' }, ...Object.entries(q.o).map(([key, label]) =>
+      el('button', { type: 'button', textContent: t(label), ariaPressed: String(answers[q.id] === key),
+        onclick() { answers[q.id] = key; step++; render(true); } }))));
+    if (step) box.append(el('button', { type: 'button', className: 'quiz-link quiz-back', textContent: t(UI.back), onclick() { step--; render(true); } }));
+  }
+
+  function result() {
+    const r = routine(answers);
+    const lines = items => items.map((i, n) => (n + 1) + '. ' + t(i)).join('\n');
+    const text = ['*' + t(UI.title) + ' – Luxe Salon*', '*' + t(UI.am) + '*\n' + lines(r.am), '*' + t(UI.pm) + '*\n' + lines(r.pm),
+      '*' + t(UI.tips) + '*\n' + lines(r.tips), t(UI.care)].join('\n\n');
+    box.append(
+      el('div', { className: 'quiz-routine' },
+        el('div', {}, el('h4', { textContent: t(UI.am) }), list('ol', r.am)),
+        el('div', {}, el('h4', { textContent: t(UI.pm) }), list('ol', r.pm))),
+      el('div', { className: 'quiz-tips' }, el('h4', { textContent: t(UI.tips) }), list('ul', r.tips)),
+      el('div', { className: 'quiz-service' }, el('b', { textContent: t(UI.facial) }), el('bdi', { textContent: price, lang: 'en' }), el('p', { textContent: t(r.service) })),
+      el('div', { className: 'quiz-actions' },
+        el('a', { className: 'btn', href: '#booking', textContent: t(UI.book) }),
+        // No number in the link, so the visitor picks who to send it to (themselves or a friend)
+        el('a', { className: 'quiz-link', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener', textContent: t(UI.share) }),
+        el('button', { type: 'button', className: 'quiz-link', textContent: t(UI.again), onclick() { answers = {}; step = 0; render(true); } })),
+      el('p', { className: 'quiz-care', textContent: t(UI.care) }));
+  }
+  render();
 })();
 
 /* Chat assistant: talks to /api/chat, which runs on Vercel with the Gemini key. */
